@@ -2010,6 +2010,16 @@
     html.movil .sbt-ay, html.movil .fx-ex { display: none !important; }
     html.movil #v-inicio .ini-acc button { flex: 1 1 calc(50% - 8px); justify-content: center; min-height: 48px; }
 
+    /* ===================== PEDIDOS DEL CELULAR → LAPTOP ===================== */
+    .pp-ban { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; background: var(--accent-soft); }
+    .pp-ban .pp-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+    .pp-ban .pp-h small { color: var(--muted); }
+    .pp-l { list-style: none; margin: 8px 0; padding: 0; columns: 2 220px; column-gap: 24px; }
+    .pp-l li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); break-inside: avoid; }
+    .pp-mov { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; background: var(--paper2); font-size: .92rem; line-height: 1.45; }
+    .pp-hint { margin: 0 0 10px; font-size: .86rem; color: var(--muted); }
+    html.movil [data-rq*="print"], html.movil [data-rq*="copiar"], html.movil [data-rq="wa"], html.movil [data-rqv="print"], html.movil [data-rq="leerfbh"], html.movil [data-td^="imp"], html.movil [data-tar="imp"] { display: none !important; }
+
     /* ===================== PC Y CELULAR: solo lo necesario (pesaje, producción, pedidos, cierre, tandas…), sin gráficos ===================== */
     .tabs button[data-tab="resumen"], [data-pdsub="res"], [data-ir^="resumen"], [data-rir^="resumen"] { display: none !important; }
     #v-inicio .dp:has([data-ir="produccion:res"], [data-ir="resumen"], [data-ir^="resumen:"]) { display: none !important; }
@@ -8044,6 +8054,7 @@
     if (!(window.desktop && window.desktop.fbh)) return;
     try { FBX.raw = await window.desktop.fbh.datos(); FBX.d = fbArmar(FBX.raw); } catch (e) { FBX.err = String(e); }
     try { rqArchSync(); } catch (e) {}
+    if (!(window.desktop && window.desktop.movil)) setTimeout(() => { try { fbNubeSubir(true); } catch (e) {} }, 3000);
     if (ST.tab === "inicio") setTimeout(() => { try { renderInicio(); } catch (e) {} }, 0);
     if (ST.tab === "cuadre") setTimeout(() => { try { renderCuadre(); } catch (e) {} }, 0);
     PD.cache = null; PD.pc = null; PDA.L = null;
@@ -8712,6 +8723,7 @@
   }
   async function qpLlego(d) {
     let P; try { P = JSON.parse(await celDe64(d)); } catch (e) { qpUI(`<h3>⚠ Se leyó mal</h3><p>Prueba otra vez (con el otro aparato en «🐢 Más lento»).</p><div class="qp-b"><button type="button" class="primary" data-qp="recibir">Probar otra vez</button><button type="button" data-qp="x">Cerrar</button></div>`); return; }
+    if (P && P.a === "pp" && P.e) { qpCerrar(); ppLlego(P.e); return; }
     if (!P || P.a !== "pq" || !P.it) { qpUI(`<h3>Eso no son pesajes de la app</h3><div class="qp-b"><button type="button" class="primary" data-qp="x">Cerrar</button></div>`); return; }
     const de = quien({ por: P.de, ap: P.ap, dev: P.dev });
     if (P.f !== state.fecha) { qpUI(`<h3>📅 Son pesajes de otro día</h3><p>Lo que llegó de <b>${esc(de)}</b> es del <b>${esc(fcorta(P.f))}</b>, y aquí estás en el <b>${esc(fcorta(state.fecha))}</b>.</p><p>Cambia aquí a ese día y vuelve a recibir.</p><div class="qp-b"><button type="button" class="primary" data-qp="x">Entendido</button></div>`); return; }
@@ -8865,6 +8877,158 @@
   // borrar lo guardado de días viejos
   try { const lim = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10); for (const k of Object.keys(localStorage)) { const m = k.match(/^rt-u-(\d{4}-\d{2}-\d{2})$/); if (m && m[1] < lim) localStorage.removeItem(k); } } catch (e) {}
   if (EV.cfg && EV.cfg.on) { setTimeout(rtConectar, 1200); setTimeout(() => { try { rtNube(); } catch (e) {} }, 20000); }
+  // ===================== PEDIDOS: el celular arma la requisición / las tandas y las MANDA a la laptop (o PC);
+  // allá se pasan a FBH. Desde el celular no se copia, no se imprime ni se pasa a FBH.
+  // Y los datos de FBH viajan solos: la PC/laptop que lee FBH los sube (comprimidos) y el celular los baja.
+  const PP = { L: {}, rec: {}, va: false, fbVa: false, fbErr: "", mioT: 0, firma: "" };
+  const ppOn = () => !!(EV.cfg && EV.cfg.on && EV.cfg.s && EV.cfg.h);
+  const ppVistos = () => rtLS("pp-vistos") || {};
+  async function ppGet(ruta) {
+    const tok = await rtToken(), r = await fetch(`${rtBase()}/salas/${EV.cfg.s}/${ruta}.json?auth=${encodeURIComponent(tok)}`);
+    if (!r.ok) throw new Error("HTTP " + r.status); return r.json();
+  }
+  async function ppPut(ruta, v) {
+    const tok = await rtToken(), r = await fetch(`${rtBase()}/salas/${EV.cfg.s}/${ruta}.json?auth=${encodeURIComponent(tok)}`, { method: "PUT", body: JSON.stringify(v) });
+    if (!r.ok) throw new Error("HTTP " + r.status); return true;
+  }
+  function ppArmar(k) {
+    if (k === "rq") { const D = rqDraft(); return { entrega: D.entrega, ref: D.ref || "PASTELERIA", items: D.items.map((x) => ({ cod: x.cod, nom: x.nom, u: x.u, q: x.q })) }; }
+    const D = tdDraft(); return { f: D.f, items: D.items.map((x) => ({ cod: x.cod, nom: x.nom, u: x.u || "", cant: x.cant })) };
+  }
+  const ppQue = (k) => (k === "rq" ? "requisición" : "pedido de tandas");
+  const ppCant = (k, x) => (k === "rq" ? `${fmt(+x.q || 0)} ${rqUTxt(rqUNorm(x.u))}` : `${fmt(+x.cant || 0)} ${pdUni(x.u)}`);
+  async function ppMandar(k, soloQR) {
+    const p = ppArmar(k); if (!p.items.length) { toast("El pedido está vacío", "w"); return; }
+    flush();
+    const env = { t: Date.now(), de: YO.nom || "", ap: YO.ap || "", dev: rtDev, k, p }, E = rtLS("pp-env") || {};
+    if (!soloQR && ppOn() && navigator.onLine) {
+      try {
+        await ppPut(`pedidos/${rtDev}/${k}`, env);
+        E[k] = { t: env.t, h: celHuellaV(p) }; rtLS("pp-env", E); PP.rec[k] = null; PP.mioT = 0;
+        toast("✓ Mandado a la laptop: allá lo revisan y lo pasan a FBH", "o"); renderTab(ST.tab); return;
+      } catch (e) { toast("No se pudo mandar por internet (" + e.message + "): pásalo por QR", "w"); }
+    } else if (!soloQR) toast(ppOn() ? "Sin internet: pásalo por QR" : "No estás en el equipo (👥): pásalo por QR", "i");
+    const d = await celB64(JSON.stringify({ a: "pp", v: 1, e: env }));
+    E[k] = { t: env.t, h: celHuellaV(p), qr: 1 }; rtLS("pp-env", E); PP.rec[k] = null;
+    const id = Math.random().toString(36).slice(2, 6), T = 120, N = Math.ceil(d.length / T);
+    QP.fr = []; for (let i = 0; i < N; i++) QP.fr.push(`PQ1|${i + 1}/${N}|${id}|${d.slice(i * T, (i + 1) * T)}`);
+    QP.svg = QP.fr.map((t) => QRG.svg(t)); QP.i = 0; QP.modo = "enviar";
+    qpUI(`<div class="qp-top"><b>📤 ${k === "rq" ? "Requisición" : "Tandas"} · ${p.items.length} producto${p.items.length === 1 ? "" : "s"}</b><button type="button" data-qp="x">✕</button></div>
+      <div class="qp-qr"></div><div class="qp-n"></div>
+      <p>En la laptop: <b>${k === "rq" ? "Pedidos" : "Pedir tandas"} → 📥 Recibir por QR</b> y apunta la cámara aquí. Los cuadros cambian solos: espera hasta que allá salga el pedido.</p>
+      <div class="qp-b"><button type="button" data-qp="lento">🐢 Más lento</button><button type="button" class="primary" data-qp="x">Terminar</button></div>`);
+    try { if (navigator.wakeLock) QP.wl = await navigator.wakeLock.request("screen"); } catch (e) {}
+    qpTic(); qpRitmo();
+  }
+  // lo que llegó (por internet o QR) en la laptop / PC
+  async function ppRevisar() {
+    if (MOVIL || !ppOn() || !navigator.onLine || PP.va) return; PP.va = true;
+    try {
+      const j = (await ppGet("pedidos")) || {}, V = ppVistos(), L = {}; let nuevo = null;
+      for (const [dev, o] of Object.entries(j)) for (const k of ["rq", "td"]) {
+        const e = o && o[k]; if (!e || !e.p || !Array.isArray(e.p.items) || !e.t || dev === rtDev) continue;
+        if (e.rec && e.rec.de === e.t) continue; if ((V[dev + k] || 0) >= e.t) continue;
+        const x = Object.assign({}, e, { dev, k }); delete x.rec; L[dev + k] = x;
+        if (!PP.L[dev + k] || PP.L[dev + k].t !== e.t) nuevo = x;
+      }
+      for (const [kk, x] of Object.entries(PP.L)) if (x.qr && !L[kk]) L[kk] = x;
+      PP.L = L;
+      const firma = Object.values(L).map((x) => x.dev + x.k + x.t).sort().join();
+      if (nuevo) toast(`📱 ${quien({ por: nuevo.de, ap: nuevo.ap, dev: nuevo.dev })} mandó ${nuevo.k === "rq" ? "una requisición" : "un pedido de tandas"} (${nuevo.p.items.length}) → ${nuevo.k === "rq" ? "Pedidos" : "Pedir tandas"}`, "o");
+      if (firma !== PP.firma) { PP.firma = firma; if (ST.tab === "pedidos" || ST.tab === "tandas") { const y = scrollY; renderTab(ST.tab); scrollTo(0, y); } }
+    } catch (e) {} finally { PP.va = false; }
+  }
+  function ppLlego(e) {
+    if (!e || !e.p || !Array.isArray(e.p.items) || (e.k !== "rq" && e.k !== "td")) { toast("Ese QR no trae un pedido", "w"); return; }
+    try { rtVisto(e.de, e.dev, e.ap); } catch (x) {}
+    PP.L[e.dev + e.k] = Object.assign({}, e, { qr: 1 });
+    toast(`📥 Llegó ${e.k === "rq" ? "la requisición" : "el pedido de tandas"} de ${quien({ por: e.de, ap: e.ap, dev: e.dev })}: revísalo arriba`, "o");
+    if (ST.tab === (e.k === "rq" ? "pedidos" : "tandas")) renderTab(ST.tab); else showTab(e.k === "rq" ? "pedidos" : "tandas");
+    window.scrollTo(0, 0);
+  }
+  async function ppUsar(key, descartar) {
+    const e = PP.L[key]; if (!e) return;
+    if (!descartar) {
+      if (e.k === "rq") { const D = rqDraft(); if (e.p.entrega && e.p.entrega > hoy()) D.entrega = e.p.entrega; for (const x of e.p.items) if (x && x.cod) rqAdd(x.cod, x.nom, x.u, +x.q || 1, "celular"); }
+      else { const D = tdDraft(); if (e.p.f && e.p.f > hoy()) D.f = e.p.f; for (const x of e.p.items) { if (!x || !x.cod) continue; const y = D.items.find((z) => z.cod === x.cod); if (y) y.cant = +x.cant || 0; else D.items.push({ cod: x.cod, nom: x.nom, u: x.u || "", cant: +x.cant || 0 }); } }
+      flush();
+    }
+    const V = ppVistos(); V[key] = e.t; rtLS("pp-vistos", V); delete PP.L[key];
+    PP.firma = Object.values(PP.L).map((x) => x.dev + x.k + x.t).sort().join();
+    renderTab(ST.tab);
+    toast(descartar ? "Descartado" : `✓ Ya está en tu ${ppQue(e.k)}: revísalo y ${e.k === "rq" ? "pásalo" : "pídelo"} en FBH`, descartar ? "i" : "o");
+    if (ppOn() && navigator.onLine) try { await ppPut(`pedidos/${e.dev}/${e.k}/rec`, { de: e.t, t: Date.now(), por: YO.nom || "", ap: YO.ap || "", dev: rtDev, desc: descartar ? 1 : 0 }); } catch (x) {}
+  }
+  // en el celular: ¿ya lo abrieron en la laptop?
+  const ppRecTxt = (k) => {
+    const r = PP.rec[k], E = (rtLS("pp-env") || {})[k]; if (!E) return "";
+    if (r) return r.desc ? `<span class="cel-w">${esc(quien(r))} lo descartó.</span>` : `<b class="up">✓ ${esc(quien(r))} lo recibió a las ${hhmm(r.t)}.</b>`;
+    return E.qr ? "" : "Todavía no lo abren en la laptop.";
+  };
+  async function ppMio() {
+    if (!ppOn() || !navigator.onLine || Date.now() - PP.mioT < 15000) return; PP.mioT = Date.now();
+    try {
+      const j = (await ppGet(`pedidos/${rtDev}`)) || {}, E = rtLS("pp-env") || {};
+      for (const k of ["rq", "td"]) { const r = j[k] && j[k].rec; PP.rec[k] = r && E[k] && r.de === E[k].t ? r : null; const el = $("pp-rec-" + k); if (el) el.innerHTML = ppRecTxt(k); }
+    } catch (e) { PP.mioT = 0; }
+  }
+  function ppBanner(k) {
+    if (MOVIL) {
+      const E = (rtLS("pp-env") || {})[k], n = (k === "rq" ? rqDraft() : tdDraft()).items.length;
+      const la = k === "rq" ? "la" : "lo";
+      let h = `<b>📱 Aquí armas ${k === "rq" ? "la requisición" : "el pedido de tandas"} y ${la} mandas a la laptop:</b> allá ${la} revisan y ${la} pasan a FBH. `;
+      if (E) h += `Mandado a las <b>${hhmm(E.t)}</b>${E.qr ? " por QR" : ""}. <span id="pp-rec-${k}">${ppRecTxt(k)}</span>${celHuellaV(ppArmar(k)) !== E.h ? ` <span class="cel-w">Cambiaste algo después: vuelve a mandarlo.</span>` : ""}`;
+      else h += n ? "Cuando esté listo, toca <b>«📤 Mandar a la laptop»</b>." : "Agrega lo que necesitas y después mándalo.";
+      if (!ppOn()) h += ` <small>(Para mandarlo por internet únete al equipo en 👥; sin internet, «📴 Por QR».)</small>`;
+      setTimeout(ppMio, 50);
+      return `<div class="pp-mov">${h}</div>`;
+    }
+    const L = Object.entries(PP.L).filter(([, x]) => x.k === k).sort((a, b) => b[1].t - a[1].t);
+    if (!L.length) return `<p class="pp-hint">📱 Lo que armen en el celular llega aquí solo${ppOn() ? "" : " (con el equipo 👥 conectado)"}. Sin internet: <button type="button" class="lnk" data-qp="recibir">📥 Recibir por QR</button></p>`;
+    return L.map(([key, x]) => `<section class="pp-ban"><div class="pp-h"><b>📱 ${k === "rq" ? "Requisición" : "Pedido de tandas"} de ${esc(quien({ por: x.de, ap: x.ap, dev: x.dev }))}</b>
+      <small>${k === "rq" ? "entrega " + esc(x.p.entrega ? fx(String(x.p.entrega).slice(0, 10)) : "—") : "para el " + esc(x.p.f ? pdDiaTxt(x.p.f) : "—")} · ${x.p.items.length} producto${x.p.items.length === 1 ? "" : "s"} · mandado a las ${hhmm(x.t)} (${esc(haceTxt(x.t))})${x.qr ? " · por QR" : ""}</small></div>
+      <ul class="pp-l">${x.p.items.map((y) => `<li><span>${esc(y.nom || y.cod)}</span><b>${esc(ppCant(k, y))}</b></li>`).join("")}</ul>
+      <div class="rq-act"><button type="button" class="primary" data-pp="usar:${esc(key)}">✓ Ponerlo en mi ${ppQue(k)}</button><button type="button" data-pp="desc:${esc(key)}">Descartar</button></div>
+      <p class="fx-ex">Si ya tenías algo del mismo producto, queda la cantidad del celular. Después lo revisas y lo pasas a FBH como siempre.</p></section>`).join("");
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pp]"); if (!b) return;
+    const i = b.dataset.pp.indexOf(":"), v = b.dataset.pp.slice(0, i), a = b.dataset.pp.slice(i + 1);
+    if (v === "mandar") ppMandar(a); else if (v === "qr") ppMandar(a, true);
+    else if (v === "usar") ppUsar(a); else if (v === "desc") { if (confirm("¿Descartar este pedido del celular? (no se agrega nada)")) ppUsar(a, true); }
+  });
+  // ---- datos de FBH por la nube
+  const fbT = (r) => { let t = +(r && r.ultima) || 0; for (const c of (r && r.corridas) || []) t = Math.max(t, +(c && (c.fin || c.t)) || 0); return t; };
+  async function fbNubeSubir(forzar) {
+    if (MOVIL || !ppOn() || !navigator.onLine || PP.fbVa || !FBX.raw) return;
+    if (Date.now() - (rtLS("fbh-sub-t") || 0) < (forzar ? 120e3 : 15 * 60e3)) return;
+    let txt; try { txt = JSON.stringify(FBX.raw); } catch (e) { return; }
+    if (!txt || txt.length < 200) return;
+    PP.fbVa = true; rtLS("fbh-sub-t", Date.now());
+    try {
+      const h = celHuellaV(txt), ft = fbT(FBX.raw), inf = await ppGet("fbh_i");
+      if (inf && (inf.h === h || (inf.ft || 0) > ft)) return;
+      const d = await celB64(txt), t = Date.now();
+      await ppPut("fbh", { t, d });
+      await ppPut("fbh_i", { t, ft, h, kb: Math.round(d.length / 1024), de: YO.nom || "", ap: YO.ap || "", dev: rtDev });
+      PP.fbErr = "";
+    } catch (e) { PP.fbErr = e.message; } finally { PP.fbVa = false; }
+  }
+  async function fbNubeBajar() {
+    if (!MOVIL || !ppOn() || !navigator.onLine || PP.fbVa || !(window.desktop && window.desktop.fbhGuardar)) return; PP.fbVa = true;
+    try {
+      const inf = await ppGet("fbh_i"); if (!inf || !inf.h || inf.h === rtLS("fbh-baj")) return;
+      const j = await ppGet("fbh"); if (!j || !j.d) return;
+      const raw = JSON.parse(await celDe64(j.d)); if (!raw || typeof raw !== "object") return;
+      await window.desktop.fbhGuardar(raw); rtLS("fbh-baj", inf.h);
+      await fbCargar(true);
+      toast(`✓ Llegaron los datos de FBH${inf.de ? " (de " + quien({ por: inf.de, ap: inf.ap, dev: inf.dev }) + ")" : ""}`, "o");
+    } catch (e) { PP.fbErr = e.message; } finally { PP.fbVa = false; }
+  }
+  setTimeout(() => { if (MOVIL) fbNubeBajar(); else { fbNubeSubir(true); ppRevisar(); } }, 5000);
+  setInterval(() => { if (document.hidden && MOVIL) return; if (MOVIL) fbNubeBajar(); else { fbNubeSubir(); ppRevisar(); } }, 45000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (MOVIL) { fbNubeBajar(); PP.mioT = 0; ppMio(); } else ppRevisar(); });
+
   // ---- generador de QR (modo bytes, corrección M, versiones 1-10): para el código del celular
   const QRG = (() => {
     const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
@@ -10097,7 +10261,7 @@
     const F = pdFuentes(), bus = q ? Object.values(F).filter((f) => f.cod && f.past && sn(f.nom + " " + f.cod).includes(q)).slice(0, 10) : [];
     const listos = L.filter((x) => x.ok && (!x.avisos.length || x.x.forzar));
     const U = (u) => pdUni(u);
-    return `<p class="sbt-ay">Pide al almacén las <b>tandas</b> que vas a preparar: por cada una te mandan todos sus insumos. El asistente las llena en FBH («Crear tanda de producción») y <b>tú</b> aprietas «Crear tanda».</p>
+    return `${typeof ppBanner === "function" ? ppBanner("td") : ""}<p class="sbt-ay">Pide al almacén las <b>tandas</b> que vas a preparar: por cada una te mandan todos sus insumos. El asistente las llena en FBH («Crear tanda de producción») y <b>tú</b> aprietas «Crear tanda».</p>
       <div class="dgrid pd-g">
         <section class="dp s2"><div class="dph"><div><h3>🏭 Mi pedido de tandas</h3><small>${D.items.length} tanda${D.items.length === 1 ? "" : "s"}</small></div>
           <label class="tz-fe">Para el <input class="field" type="date" id="td-f" value="${esc(D.f)}" min="${esc(pdSumDias(hoy(), 1))}"> <small>${esc(pdDiaTxt(D.f))}</small></label></div>
@@ -10110,7 +10274,7 @@
             </div>`).join("") : `<div class="ini-vac"><span>🏭</span><p>Agrega lo sugerido o busca una subreceta abajo</p></div>`}
           <label class="fx-s rq-bus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><input id="td-q" type="search" placeholder="Agregar tanda: busca la subreceta (bizcochuelo, flan, masa…)" value="${esc(TZS.q || "")}" autocomplete="off"></label>
           ${bus.length ? `<div class="rq-sug">${bus.map((f) => `<button type="button" data-td="add:${esc(f.cod)}"><b>${esc(f.nom)}</b><small>${esc(f.cod)} · ${esc(U(f.u))}</small></button>`).join("")}</div>` : ""}
-          ${D.items.length ? `<div class="rq-act">${hayD ? `<button type="button" class="primary" data-td="ir"${listos.length ? "" : " disabled"}>🤖 Pedir ${listos.length} tanda${listos.length === 1 ? "" : "s"} en FBH (asistente)</button>` : ""}<button type="button" data-td="imp">🖨 Imprimir pedido</button><button type="button" class="danger" data-td="vaciar">Vaciar</button></div>` : ""}
+          ${D.items.length && MOVIL ? `<div class="rq-act"><button type="button" class="primary" data-pp="mandar:td">📤 Mandar a la laptop</button><button type="button" data-pp="qr:td">📴 Por QR</button><button type="button" class="danger" data-td="vaciar">Vaciar</button></div>` : ""}${D.items.length && !MOVIL ? `<div class="rq-act">${hayD ? `<button type="button" class="primary" data-td="ir"${listos.length ? "" : " disabled"}>🤖 Pedir ${listos.length} tanda${listos.length === 1 ? "" : "s"} en FBH (asistente)</button>` : ""}<button type="button" data-td="imp">🖨 Imprimir pedido</button><button type="button" class="danger" data-td="vaciar">Vaciar</button></div>` : ""}
         </section>
         <section class="dp"><div class="dph"><h3>💡 Sugerido</h3><small>lo que te toca preparar y las reservas</small></div>
           ${sug.length ? `<div class="ini-fl">${sug.map((x) => `<div class="ini-f"><div class="ini-fn"><b>${esc(x.nom)}</b><small>${esc(x.por)} · ${fmt(r3(x.cant))} ${esc(U(x.u))}</small></div><button type="button" class="lnk" data-td="sug:${esc(x.cod)}:${x.cant}">+ agregar</button></div>`).join("")}</div>` : `<div class="ini-vac"><span>✅</span><p>Nada urgente que preparar</p></div>`}
@@ -11562,7 +11726,7 @@
         ${(A.items || []).length ? `<div class="fx-tw"><table class="fx-t rq-t"><thead><tr><th>Producto</th><th>Código</th><th>Cantidad</th><th>Nota</th></tr></thead><tbody>${A.items.map((x) => `<tr><td>${esc(x.nom)}</td><td><small>${esc(x.cod)}</small></td><td><b>${fmt(x.q)} ${rqUTxt(rqUNorm(x.u))}</b></td><td>${esc(x.nota || "")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="dp-e">Todavía sin productos.</p>`}
         <p class="fx-ex">Si te falta algo, agrégalo en «Mi requisición» y toca <b>🤖 Agregar a la N° ${esc(A.num)}</b>: el asistente abre esta misma requisición en FBH (no crea otra). Cuando toques «Enviar Requisición» en FBH, pasa sola a «Mis requisiciones».</p></section>` : "";
     const nAb = rqAbiertas().length;
-    $("v-pedidos").innerHTML = `<div class="dh"><div><p>Tu pedido al Almacén Central para <b>mañana</b>. La app te sugiere según lo que hay y lo que gastas; tú decides.</p></div><div class="dha"><button type="button" class="rq-abbtn" data-rq="abiertas" title="Ver sin entrar a FBH">📂 Abiertas sin enviar <b>${nAb}</b></button></div></div>
+    $("v-pedidos").innerHTML = `${typeof ppBanner === "function" ? ppBanner("rq") : ""}<div class="dh"><div><p>Tu pedido al Almacén Central para <b>mañana</b>. La app te sugiere según lo que hay y lo que gastas; tú decides.</p></div><div class="dha"><button type="button" class="rq-abbtn" data-rq="abiertas" title="Ver sin entrar a FBH">📂 Abiertas sin enviar <b>${nAb}</b></button></div></div>
       <div class="dgrid rq-g">${abH}
         <section class="dp s2"><div class="dph"><h3>Sugerido para mañana</h3><small>según lo que hay y lo que gastas</small></div>
           ${(() => { if (typeof rvDe !== "function") return ""; const ent = D.entrega, L2 = [ent, pdSumDias(ent, 1), pdSumDias(ent, 2)].map((f) => ({ f, R: rvDe(f) })).filter((x) => x.R.length); return L2.length ? `<button type="button" class="fx-av rvp-alerta" data-rvp="abrir" data-desde="${esc(hoy())}" data-dias="${Math.max(3, diasEntre(hoy(), ent) + 3)}" title="Ver qué pedir, preparar y cortar">📅 Reservas: ${L2.map((x) => `${esc(pdDiaTxt(x.f))} ${fcorta(x.f)} · ${x.R.reduce((a, r) => a + (r.pax || 0), 0)} personas`).join(" · ")}. Considéralo en el pedido${L2.some((x) => x.R.reduce((a, r) => a + (r.pax || 0), 0) >= 15) ? " (con grupos grandes adelanto lo que te toca pedir)" : ""}. <b class="rvp-ver">Ver el plan ›</b></button>` : ""; })()}
@@ -11584,7 +11748,7 @@
             : `<p class="dp-e">Agrega lo sugerido o busca un insumo abajo.</p>`}
           <label class="fx-s rq-bus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><input id="rq-q" type="search" placeholder="Agregar insumo: busca por nombre o código…" value="${esc(RQ.q || "")}" autocomplete="off"></label>
           ${bus.length ? `<div class="rq-sug">${bus.map((x) => `<button type="button" data-rq="nuevo:${esc(x.cod)}:${x.u}" data-nom="${esc(x.nom)}"><b>${esc(x.nom)}</b><small>${esc(x.cod)} · ${rqUTxt(x.u)}</small></button>`).join("")}</div>` : ""}
-          ${D.items.length ? `<div class="rq-act">${window.desktop && window.desktop.fbh && window.desktop.fbh.requi ? `<button type="button" class="primary" data-rq="fbh">🤖 ${A ? "Agregar a la N° " + esc(A.num) : "Pasar a FBH (asistente)"}</button>` : ""}<button type="button" data-rq="copiar">📋 Copiar</button><button type="button" data-rq="wa">WhatsApp</button><button type="button" data-rq="print">🖨 Imprimir</button><button type="button" class="primary" data-rq="hecha">✓ Ya la pasé a FBH</button><button type="button" class="danger" data-rq="vaciar">Vaciar</button></div>` : ""}</section>
+          ${D.items.length && MOVIL ? `<div class="rq-act"><button type="button" class="primary" data-pp="mandar:rq">📤 Mandar a la laptop</button><button type="button" data-pp="qr:rq">📴 Por QR</button><button type="button" class="danger" data-rq="vaciar">Vaciar</button></div>` : ""}${D.items.length && !MOVIL ? `<div class="rq-act">${window.desktop && window.desktop.fbh && window.desktop.fbh.requi ? `<button type="button" class="primary" data-rq="fbh">🤖 ${A ? "Agregar a la N° " + esc(A.num) : "Pasar a FBH (asistente)"}</button>` : ""}<button type="button" data-rq="copiar">📋 Copiar</button><button type="button" data-rq="wa">WhatsApp</button><button type="button" data-rq="print">🖨 Imprimir</button><button type="button" class="primary" data-rq="hecha">✓ Ya la pasé a FBH</button><button type="button" class="danger" data-rq="vaciar">Vaciar</button></div>` : ""}</section>
         ${rqFbhHtml()}
         <section class="dp s3"><div class="dph"><h3>Mis requisiciones</h3><small>las que enviaste en FBH · toca una para ver todo</small></div>
           ${hist.length ? `<div class="rq-fl">${hist.map((R) => { const E = rqEnFbh(R), FL = R.num && FBX.d ? FBX.d.requi.filter((q) => String(q.n) === String(R.num)) : [];
