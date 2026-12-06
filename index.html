@@ -2060,6 +2060,26 @@
     .cw-qr .cel-qr { width: min(300px, 70vw); height: auto; border-radius: 12px; padding: 0; background: #fff; }
     .cw-t td { vertical-align: middle; } .cw-ck { white-space: nowrap; font-size: .85rem; }
     #celm kbd, #celscan kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; border: 1px solid var(--line2); border-radius: 5px; font-family: var(--mono, monospace); font-weight: 700; text-align: center; }
+    /* ===== EN VIVO CON EL EQUIPO ===== */
+    #rtm { position: fixed; inset: 0; z-index: 410; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 12px; overflow: auto; }
+    #rtm[hidden] { display: none; }
+    #rtm .rt-sec { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+    #rtm label.rt-f { display: block; margin: 8px 0; font-weight: 600; }
+    #rtm label.rt-f input, #rtm textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; padding: 9px 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--paper, #fff); color: var(--ink); }
+    #rtm .rt-l { list-style: none; margin: 8px 0 0; padding: 0; max-height: 42vh; overflow: auto; }
+    #rtm .rt-l li { display: grid; grid-template-columns: 3.4em 1fr auto; gap: 8px; padding: 7px 4px; border-bottom: 1px solid var(--line); align-items: baseline; }
+    #rtm .rt-l li small { color: var(--muted, #888); }
+    #rtm .rt-l li.yo b { color: var(--accent, #2b5c6e); }
+    #rtm .rt-qr { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    #rtm .rt-qr svg { width: 170px; height: 170px; background: #fff; padding: 6px; border-radius: 10px; }
+    #rtm code { word-break: break-all; font-size: .78rem; }
+    #rtm .rt-b { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    #rtchip { font-size: .82rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 0; background: var(--accent-soft); color: inherit; cursor: pointer; font-weight: 600; }
+    .hst > #rtchip::before { display: none; }
+    #rtchip.vivo { background: #d7f3e3; color: #145a33; }
+    #rtchip.err { background: #fbdada; color: #8a1c1c; }
+    .rt-quien { font-size: .72rem; opacity: .8; margin-left: 4px; white-space: nowrap; }
+    @media (max-width: 640px) { #rtchip { font-size: .72rem; padding: 2px 8px; } #rtm { padding: 2vh 6px; } #rtm .rt-qr svg { width: 150px; height: 150px; } }
     #celscan { position: fixed; inset: 0; z-index: 700; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     #celscan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #celscan .cs-marco { position: relative; width: min(70vw, 280px); aspect-ratio: 1; border-radius: 22px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); border: 3px solid #6cc0d6; }
@@ -2678,6 +2698,7 @@
       if (Date.now() - lastBak > 300000) { try { localStorage.setItem(BAKKEY, s); } catch (e) {} if (DISK) try { DISK.set(BAKKEY, s); } catch (e) {} lastBak = Date.now(); }
       if (saveFail) { saveFail = false; toast("Guardado otra vez ✓", "o"); }
       $("estado").textContent = "Guardado ✓ " + hhmm(Date.now());
+      try { rtTrasGuardar(); } catch (e) {}
     } catch (e) {
       if (!saveFail) toast("No se pudo guardar en este navegador. Exporta un respaldo ya.", "d");
       saveFail = true; $("estado").textContent = "⚠ Sin guardar";
@@ -8167,7 +8188,7 @@
   }
   const CEL_URL = "https://marcod3v3.github.io/instalar/";
   const CEL_QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges" class="cel-qr" role="img" aria-label="Código QR para instalar la app"><rect width="100%" height="100%" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM28 12h1v1h-1zM31 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM32 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM15 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM32 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM10 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM12 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM31 26h1v1h-1zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM24 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM24 31h1v1h-1zM31 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM27 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1z" fill="#000"/></svg>`;
-  function celPintar() { let o = $("celm"); if (!o) { o = document.createElement("div"); o.id = "celm"; o.innerHTML = `<div class="cel-in"></div>`; document.body.appendChild(o); } o.hidden = false; o.querySelector(".cel-in").innerHTML = celHtml(); }
+  function celPintar() { let o = $("celm"); if (!o) { o = document.createElement("div"); o.id = "celm"; o.innerHTML = `<div class="cel-in"></div>`; document.body.appendChild(o); } o.hidden = false; o.querySelector(".cel-in").innerHTML = celHtml(); try { o.querySelector(".cel-in").insertAdjacentHTML("beforeend", rtBoton()); } catch (e) {} }
   function celCerrar() { const o = $("celm"); if (o) o.hidden = true; CEL.pkg = null; if (CEL.modo === "wifi") celWifiCerrar(); }
   document.addEventListener("click", (e) => {
     if (e.target.closest("#nav-cel, #btn-cel")) { celPintar(); return; }
@@ -8199,6 +8220,229 @@
     if (t.dataset.celp) { if (t.checked) CEL.pisar.add(t.dataset.celp); else CEL.pisar.delete(t.dataset.celp); const b = document.querySelector('[data-cel="unir"]'); if (b) b.textContent = `Unir pesos (${(CEL.L || []).filter((x) => x.nuevo).length + CEL.pisar.size})`; } });
   // en el celular, sin datos todavía: abrir el paso de datos
   if (MOVIL && state.cel && state.cel.recibido && !state.cel.pc0) setTimeout(() => { state.cel.pc0 = celHuella(state); flush(); }, 1500);
+  // ===== EN VIVO CON EL EQUIPO (Firebase Realtime Database por REST, sin librerías) =====
+  // Solo los pesajes del día (peso + envase de cada producto): quién pesó qué y a qué hora, al instante en la PC y en los celulares.
+  // Lo tuyo se guarda primero en este aparato (como siempre); si no hay internet, se manda solo cuando vuelve.
+  const EV = { cfg: null, auth: null, es: null, fecha: null, rem: {}, ult: {}, est: "off", msg: "", vuelo: new Set(), ini: false, retry: 0, tRe: 0, tPub: 0 };
+  const rtLS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("rt-" + k) || "null"); if (v === null) localStorage.removeItem("rt-" + k); else localStorage.setItem("rt-" + k, JSON.stringify(v)); } catch (e) { return null; } return null; };
+  EV.cfg = rtLS("cfg");
+  const rtDev = rtLS("dev") || (() => { const d = Math.random().toString(36).slice(2, 10); rtLS("dev", d); return d; })();
+  const rtLocal = (h) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h); // solo para pruebas
+  const rtBase = () => (rtLocal(EV.cfg.h) ? "http://" : "https://") + EV.cfg.h;
+  const rtUrl = () => `${rtBase()}/salas/${EV.cfg.s}/dias/${EV.fecha}`;
+  // comparar sin que importe el orden de las claves (Firebase las devuelve ordenadas)
+  const rtJ = (v) => v == null ? "null" : typeof v !== "object" ? JSON.stringify(v) : Array.isArray(v) ? "[" + v.map(rtJ).join(",") + "]" : "{" + Object.keys(v).filter((k) => v[k] != null).sort().map((k) => JSON.stringify(k) + ":" + rtJ(v[k])).join(",") + "}";
+  const rtVal = (x) => (x ? { p: x.p == null || x.p === "" ? null : String(x.p), e: Array.isArray(x.e) && x.e.length ? x.e : null } : { p: null, e: null });
+  const rtEq = (a, b) => { const A = rtVal(a), B = rtVal(b); return A.p === B.p && rtJ(A.e) === rtJ(B.e); };
+  const rtLoc = (id) => rtVal({ p: state.pesos[id], e: state.env[id] });
+  const rtVacio = (x) => { const v = rtVal(x); return v.p == null && v.e == null; };
+  function rtEstado(e, m) {
+    EV.est = e; EV.msg = m || "";
+    const c = $("rtchip"); if (c) {
+      const T = { vivo: "🟢 En vivo", con: "🟡 Conectando…", sin: "⚪ Sin internet: se manda luego", err: "🔴 En vivo: revisar" };
+      c.hidden = e === "off"; c.className = e === "vivo" ? "vivo" : e === "err" ? "err" : ""; c.textContent = T[e] || "";
+      c.title = e === "err" ? EV.msg : "Pesajes en vivo con tu equipo";
+    }
+    const o = $("rtm"); if (o && !o.hidden) rtPintar();
+  }
+  async function rtToken(forzar) {
+    const A = EV.auth || rtLS("auth"), k = EV.cfg.k;
+    if (!forzar && A && A.i && A.k === k && A.x > Date.now() + 60000) { EV.auth = A; return A.i; }
+    const L = rtLocal(EV.cfg.h);
+    let r = null;
+    if (A && A.r && A.k === k) {
+      try { r = await fetch(L ? rtBase() + "/__token" : "https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(k), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(A.r) }).then((x) => x.json()); } catch (e) { r = null; }
+    }
+    if (r && r.id_token) EV.auth = { k, i: r.id_token, r: r.refresh_token, x: Date.now() + (+r.expires_in || 3600) * 1000 };
+    else {
+      r = await fetch(L ? rtBase() + "/__signup" : "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + encodeURIComponent(k), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) }).then((x) => x.json());
+      if (!r || !r.idToken) { const m = (r && r.error && r.error.message) || "no respondió"; throw new Error(/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(m) ? "En Firebase falta activar «Anónimo» (Authentication → Sign-in method)" : /API_KEY|API key/i.test(m) ? "La clave (apiKey) no es válida" : "Firebase: " + m); }
+      EV.auth = { k, i: r.idToken, r: r.refreshToken, x: Date.now() + (+r.expiresIn || 3600) * 1000 };
+    }
+    rtLS("auth", EV.auth); return EV.auth.i;
+  }
+  function rtCerrar() { if (EV.es) { try { EV.es.close(); } catch (e) {} EV.es = null; } EV.ini = false; }
+  function rtReintentar() { clearTimeout(EV.tRe); const ms = Math.min(60000, 4000 * Math.pow(2, EV.retry++)); EV.tRe = setTimeout(rtConectar, ms); }
+  async function rtConectar() {
+    clearTimeout(EV.tRe); rtCerrar();
+    const C = EV.cfg; if (!C || !C.on || !C.k || !C.h || !C.s) { rtEstado("off"); return; }
+    if (!navigator.onLine) { rtEstado("sin"); return; }
+    rtEstado("con");
+    let tok; try { tok = await rtToken(); } catch (e) { rtEstado(/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "sin" : "err", e.message); rtReintentar(); return; }
+    if (EV.es) return;
+    EV.fecha = state.fecha; EV.rem = {}; EV.ini = false; EV.ult = rtLS("u-" + EV.fecha) || {};
+    const es = new EventSource(rtUrl() + ".json?auth=" + encodeURIComponent(tok)); EV.es = es;
+    es.addEventListener("put", (ev) => rtEv(ev, false));
+    es.addEventListener("patch", (ev) => rtEv(ev, true));
+    es.addEventListener("auth_revoked", () => { if (EV.es !== es) return; rtToken(true).then(rtConectar, () => rtReintentar()); });
+    es.addEventListener("cancel", () => { if (EV.es !== es) return; rtCerrar(); rtEstado("err", "Firebase no deja leer: revisa las Reglas de la base de datos"); });
+    es.onopen = () => { EV.retry = 0; };
+    es.onerror = () => { if (EV.es !== es) return; if (es.readyState === 2) { rtCerrar(); rtEstado("sin"); rtReintentar(); } else rtEstado(navigator.onLine ? "con" : "sin"); };
+  }
+  function rtPonerRem(id, v) { if (v == null || typeof v !== "object") { delete EV.rem[id]; return; } if (v.e && !Array.isArray(v.e)) v.e = Object.values(v.e); EV.rem[id] = v; }
+  function rtEv(ev, patch) {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
+    const sg = String(m.path || "/").split("/").filter(Boolean), toc = new Set();
+    if (!sg.length) {
+      const D = m.data && typeof m.data === "object" ? m.data : {};
+      if (patch) for (const k of Object.keys(D)) { rtPonerRem(k, D[k]); toc.add(k); }
+      else for (const k of new Set([...Object.keys(EV.rem), ...Object.keys(D)])) { rtPonerRem(k, D[k]); toc.add(k); }
+    } else {
+      const id = sg[0], o = sg.length === 1 ? (patch ? Object.assign({}, EV.rem[id] || {}) : null) : JSON.parse(JSON.stringify(EV.rem[id] || {}));
+      if (sg.length === 1) rtPonerRem(id, patch ? Object.assign(o, m.data) : m.data);
+      else { let c = o; for (let i = 1; i < sg.length - 1; i++) c = c[sg[i]] = c[sg[i]] && typeof c[sg[i]] === "object" ? c[sg[i]] : {}; const u = sg[sg.length - 1]; if (patch) c[u] = Object.assign({}, c[u] || {}, m.data); else if (m.data == null) delete c[u]; else c[u] = m.data; rtPonerRem(id, o); }
+      toc.add(id);
+    }
+    const prim = !EV.ini; EV.ini = true; EV.retry = 0; rtEstado("vivo");
+    rtAplicar([...toc], prim);
+    rtPub();
+  }
+  // lo que llega del equipo: se pone si es más nuevo que lo de este aparato
+  function rtAplicar(ids, prim) {
+    if (state.fecha !== EV.fecha) return;
+    const ap = [];
+    META.lock = true;
+    try {
+      for (const id of ids) {
+        if (!BYID[id]) continue;
+        const r = EV.rem[id] || null, l = rtLoc(id), b = EV.ult[id];
+        // si en la nube no está (se borró el día o la base), NUNCA se borra aquí: se vuelve a mandar lo de este aparato
+        if (!r) { if (!rtVacio(l)) { if (b && rtEq(l, b)) b.re = 1; else delete EV.ult[id]; } continue; }
+        if (rtEq(r, l)) { if (r) EV.ult[id] = Object.assign(rtVal(r), { t: r.t || 0, por: r.por, dev: r.dev }); continue; }
+        const lc = b ? !rtEq(l, b) : !rtVacio(l), rc = b ? !rtEq(r, b) : !!r && !rtVacio(r);
+        if (!rc) continue;                                                  // cambió solo aquí: se manda
+        if (lc && ((r && r.t) || 0) < (state.pt[id] || 0)) continue;        // lo de aquí es más nuevo: gana lo de aquí
+        const v = rtVal(r), antes = l.p;
+        if (v.p != null) { state.pesos[id] = v.p; state.pt[id] = (r && r.t) || Date.now(); if (state.pft) state.pft[id] = (r && r.t) || Date.now(); }
+        else { delete state.pesos[id]; delete state.pt[id]; if (state.pft) delete state.pft[id]; }
+        if (v.e) state.env[id] = JSON.parse(JSON.stringify(v.e)); else delete state.env[id];
+        EV.ult[id] = Object.assign(v, { t: (r && r.t) || 0, por: r && r.por, dev: r && r.dev });
+        ap.push({ id, r, antes });
+      }
+    } finally { META.lock = false; }
+    rtLS("u-" + EV.fecha, EV.ult);
+    if (!ap.length) return;
+    save();
+    for (const x of ap) { try { refreshItem(x.id); } catch (e) {} }
+    try { updateStats(); } catch (e) {}
+    const otros = ap.filter((x) => x.r && x.r.dev !== rtDev);
+    if (prim || otros.length > 3) { if (otros.length) toast(`👥 Llegaron ${otros.length} pesaje${otros.length === 1 ? "" : "s"} del equipo`, "i"); }
+    else for (const x of otros) { const it = BYID[x.id], p = rtVal(x.r).p; toast(p != null ? `👥 ${x.r.por || "Alguien"} pesó ${it.nombre}: ${p} ${unitOf(it)}` : `👥 ${x.r.por || "Alguien"} quitó el peso de ${it.nombre}`, "i"); }
+    const o = $("rtm"); if (o && !o.hidden) rtPintar();
+  }
+  // lo que cambió aquí: se manda al equipo (solo lo que cambió)
+  async function rtPub() {
+    if (!EV.es || !EV.ini || state.fecha !== EV.fecha || !EV.cfg) return;
+    const ids = new Set([...Object.keys(state.pesos || {}), ...Object.keys(state.env || {}), ...Object.keys(EV.ult)]), env = {}, now = Date.now();
+    for (const id of ids) {
+      if (EV.vuelo.has(id) || !BYID[id]) continue;
+      const l = rtLoc(id), b = EV.ult[id];
+      if (b && b.re && rtEq(l, b)) { env[id] = { p: l.p, e: l.e, t: b.t || now, por: b.por || EV.cfg.nom || "Alguien", dev: b.dev || rtDev }; continue; } // se vuelve a subir tal cual (con quién y cuándo)
+      if (b ? rtEq(l, b) : rtVacio(l)) continue;
+      const r = EV.rem[id]; if (r && rtEq(r, l)) { EV.ult[id] = Object.assign(rtVal(r), { t: r.t || 0, por: r.por, dev: r.dev }); continue; }
+      env[id] = { p: l.p, e: l.e, t: l.p != null && state.pt[id] ? state.pt[id] : now, por: EV.cfg.nom || "Alguien", dev: rtDev };
+    }
+    const ks = Object.keys(env); if (!ks.length) return;
+    ks.forEach((k) => EV.vuelo.add(k));
+    try {
+      const tok = await rtToken();
+      const res = await fetch(rtUrl() + ".json?auth=" + encodeURIComponent(tok), { method: "PATCH", body: JSON.stringify(env) });
+      if (res.status === 401) { EV.auth = null; rtLS("auth", null); throw new Error("401"); }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      for (const k of ks) EV.ult[k] = { p: env[k].p, e: env[k].e, t: env[k].t, por: env[k].por, dev: env[k].dev };
+      rtLS("u-" + EV.fecha, EV.ult);
+    } catch (e) {
+      rtEstado(navigator.onLine ? "con" : "sin");
+      clearTimeout(EV.tPub); EV.tPub = setTimeout(rtPub, 15000);
+    } finally { ks.forEach((k) => EV.vuelo.delete(k)); }
+  }
+  function rtTrasGuardar() {
+    if (!EV.cfg || !EV.cfg.on) return;
+    if (EV.fecha && state.fecha !== EV.fecha) { rtConectar(); return; }
+    clearTimeout(EV.tPub); EV.tPub = setTimeout(rtPub, 200);
+  }
+  window.addEventListener("online", () => { if (EV.cfg && EV.cfg.on) rtConectar(); });
+  window.addEventListener("offline", () => { if (EV.cfg && EV.cfg.on) rtEstado("sin"); });
+  // ---- código del equipo: «apiKey~servidor~sala» (va en el QR como enlace a la app del celular)
+  const RT_APP = "https://marcod3v3.github.io/pasteleria-celular/";
+  const rtCodigo = () => EV.cfg ? `${EV.cfg.k}~${EV.cfg.h}~${EV.cfg.s}` : "";
+  const rtEnlace = () => RT_APP + "#eq=" + rtCodigo();
+  function rtLeerCodigo(t) {
+    t = String(t || "").trim(); const m = t.match(/eq=([^&\s]+)/); if (m) t = decodeURIComponent(m[1]);
+    const p = t.split("~"); if (p.length !== 3 || !/^[\w-]{20,}$/.test(p[0]) || !/^[\w.-]+(:\d+)?$/.test(p[1]) || !/^[\w-]{8,}$/.test(p[2])) return null;
+    return { k: p[0], h: p[1], s: p[2] };
+  }
+  function rtGuardarCfg(c) { EV.cfg = c; rtLS("cfg", c); }
+  function rtUnir(c, msg) {
+    const ant = EV.cfg || {};
+    if (ant.k !== c.k) { EV.auth = null; rtLS("auth", null); }
+    rtGuardarCfg({ k: c.k, h: c.h, s: c.s, nom: ant.nom || "", on: true });
+    if (msg) toast(msg, "o");
+    if (!EV.cfg.nom) rtPintar(true); else rtConectar();
+  }
+  // al abrir la app desde el QR / enlace de invitación
+  try { const m = location.hash.match(/[#&]eq=([^&]+)/); if (m) { const c = rtLeerCodigo(m[1]); history.replaceState(null, "", location.pathname + location.search); if (c) setTimeout(() => rtUnir(c, "✓ Te uniste al equipo: los pesajes se ven en vivo"), 900); } } catch (e) {}
+  function rtBoton() {
+    const C = EV.cfg;
+    return `<div class="rt-sec" style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>👥 En vivo con tu equipo</b>
+      <p style="margin:6px 0">${C && C.on ? `Conectado como <b>${esc(C.nom || "—")}</b>: lo que pesas lo ve tu compañera al instante (y tú lo de ella).` : "Que tu compañera vea al instante lo que ya pesaste (y tú lo de ella), sin pasar nada a mano."}</p>
+      <div class="cel-b"><button type="button" class="${C && C.on ? "" : "primary"}" data-rt="abrir">👥 ${C && C.on ? "Ver pesajes en vivo" : "Activar en vivo"}</button></div></div>`;
+  }
+  function rtPintar(pedirNombre) {
+    let o = $("rtm"); if (!o) { o = document.createElement("div"); o.id = "rtm"; o.innerHTML = `<div class="cel-in"></div>`; document.body.appendChild(o); }
+    const cm = $("celm"); if (cm) cm.hidden = true;
+    o.hidden = false; const C = EV.cfg, In = o.querySelector(".cel-in");
+    const H = `<div class="cel-h"><b>👥 Pesajes en vivo</b><button type="button" class="ico" data-rt="x" aria-label="Cerrar">✕</button></div>`;
+    if (!C) {
+      In.innerHTML = H + `<p>Así tu compañera ve al instante lo que ya pesaste (y tú lo de ella). Solo se comparten los <b>pesajes del día</b> (peso y envase), con <b>quién</b> pesó y <b>a qué hora</b>.</p>
+        <div class="rt-sec"><b>¿Te invitaron?</b><p style="margin:4px 0">Escanea el QR de la PC con la cámara del celular, o pega aquí el código:</p>
+          <textarea data-rtf="cod" rows="2" placeholder="Pega el enlace o código del equipo"></textarea>
+          <div class="rt-b"><button type="button" class="primary" data-rt="unir">Unirme</button></div></div>
+        <div class="rt-sec"><b>Crear el equipo</b> <small>(una sola vez, en la PC)</small><p style="margin:4px 0">Copia de tu proyecto de Firebase (Configuración del proyecto → Tus apps → Web):</p>
+          <label class="rt-f">apiKey<input data-rtf="k" placeholder="AIza…" autocomplete="off" spellcheck="false"></label>
+          <label class="rt-f">databaseURL<input data-rtf="h" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false"></label>
+          <div class="rt-b"><button type="button" class="primary" data-rt="crear">Crear equipo</button></div></div>`;
+      return;
+    }
+    const est = { vivo: "🟢 En vivo: todo al día", con: "🟡 Conectando…", sin: "⚪ Sin internet: lo tuyo se guarda aquí y se manda solo cuando vuelva", err: "🔴 " + esc(EV.msg || "Error"), off: "⏸ Apagado" }[C.on ? (EV.est === "off" && !C.nom ? "nom" : EV.est) : "off"] || "✍ Falta tu nombre para empezar";
+    const L = Object.entries(EV.rem).filter(([id, r]) => BYID[id] && rtVal(r).p != null).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+    const fila = ([id, r]) => { const it = BYID[id]; return `<li class="${r.dev === rtDev ? "yo" : ""}"><small>${r.t ? hhmm(r.t) : ""}</small><span>${esc(it.nombre)} <small>· ${esc(rtVal(r).p)} ${esc(unitOf(it))}</small></span><b>${esc(r.dev === rtDev ? "tú" : r.por || "—")}</b></li>`; };
+    In.innerHTML = H + `<p style="margin:4px 0">${est}</p>
+      <label class="rt-f">Tu nombre (así te ve tu compañera)<input data-rtf="nom" value="${esc(C.nom || "")}" placeholder="Ej.: Ana" maxlength="20"></label>
+      ${pedirNombre ? `<p class="cel-w">Pon tu nombre y toca «Guardar» para empezar.</p>` : ""}
+      <div class="rt-b"><button type="button" class="primary" data-rt="nom">Guardar</button>${C.on ? `<button type="button" data-rt="off">⏸ Apagar en este aparato</button>` : `<button type="button" data-rt="on">▶ Encender</button>`}</div>
+      ${C.on && EV.ini ? `<div class="rt-sec"><b>Hoy (${esc(fcorta ? fcorta(EV.fecha) : EV.fecha)}): ${L.length} pesaje${L.length === 1 ? "" : "s"} del equipo</b>${L.length ? `<ul class="rt-l">${L.slice(0, 120).map(fila).join("")}</ul>` : `<p>Todavía nadie pesó hoy.</p>`}</div>` : ""}
+      <div class="rt-sec"><b>Invitar a tu compañera</b><div class="rt-qr"><div>${QRG.svg(rtEnlace())}</div><div style="flex:1;min-width:200px"><p style="margin:0 0 6px">Que lo escanee con la <b>cámara</b> de su celular (se abre la app y queda unida). O mándale este código:</p><code>${esc(rtCodigo())}</code>
+        <div class="rt-b"><button type="button" class="mini" data-rt="copiar">📋 Copiar enlace</button></div></div></div></div>
+      <div class="rt-sec"><button type="button" class="mini" data-rt="salir">Salir del equipo en este aparato</button></div>`;
+    if (pedirNombre) setTimeout(() => { const i = In.querySelector('[data-rtf="nom"]'); if (i) i.focus(); }, 50);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#rtchip")) { rtPintar(); return; }
+    const o = $("rtm"); if (o && e.target === o) { o.hidden = true; return; }
+    const b = e.target.closest("[data-rt]"); if (!b) return; const v = b.dataset.rt, q = (n) => { const i = document.querySelector(`#rtm [data-rtf="${n}"]`); return i ? i.value.trim() : ""; };
+    if (v === "abrir") { rtPintar(); return; }
+    if (v === "x") { o.hidden = true; return; }
+    if (v === "unir") { const c = rtLeerCodigo(q("cod")); if (!c) { toast("Ese código no se entiende: cópialo completo de la PC", "w"); return; } rtUnir(c, "✓ Unida al equipo"); return; }
+    if (v === "crear") {
+      const k = q("k").replace(/["',\s]/g, ""); let h = q("h").replace(/["',\s]/g, "");
+      try { h = new URL(/^https?:/.test(h) ? h : "https://" + h).host; } catch (x) { h = ""; }
+      if (!/^[\w-]{20,}$/.test(k)) { toast("Falta la apiKey (empieza con AIza…)", "w"); return; }
+      if (!/(firebaseio\.com|firebasedatabase\.app)$/.test(h) && !rtLocal(h)) { toast("Falta la databaseURL (termina en firebaseio.com o firebasedatabase.app)", "w"); return; }
+      const a = new Uint8Array(12); crypto.getRandomValues(a); const s = Array.from(a, (x) => (x % 36).toString(36)).join("");
+      rtUnir({ k, h, s }, "✓ Equipo creado"); return;
+    }
+    if (v === "nom") { const n = q("nom"); if (!n) { toast("Pon tu nombre", "w"); return; } EV.cfg.nom = n; rtGuardarCfg(EV.cfg); toast("✓ Guardado", "o"); if (EV.cfg.on && !EV.es) rtConectar(); else rtPintar(); return; }
+    if (v === "on") { EV.cfg.on = true; rtGuardarCfg(EV.cfg); rtConectar(); rtPintar(); return; }
+    if (v === "off") { EV.cfg.on = false; rtGuardarCfg(EV.cfg); rtCerrar(); rtEstado("off"); rtPintar(); return; }
+    if (v === "copiar") { const t = rtEnlace(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✓ Enlace copiado: mándaselo por WhatsApp", "o"), () => { window.prompt("Copia este enlace:", t); }); return; }
+    if (v === "salir") { if (!confirm("¿Salir del equipo en este aparato? Tus pesos se quedan aquí; solo deja de verse en vivo.")) return; rtCerrar(); rtGuardarCfg(null); rtLS("cfg", null); EV.auth = null; rtLS("auth", null); rtEstado("off"); rtPintar(); return; }
+  });
+  // la burbuja «En vivo» junto a «Guardado ✓»
+  try { const e0 = $("estado"); if (e0 && !$("rtchip")) e0.insertAdjacentHTML("afterend", `<button type="button" id="rtchip" hidden></button>`); } catch (e) {}
+  // borrar lo guardado de días viejos
+  try { const lim = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10); for (const k of Object.keys(localStorage)) { const m = k.match(/^rt-u-(\d{4}-\d{2}-\d{2})$/); if (m && m[1] < lim) localStorage.removeItem(k); } } catch (e) {}
+  if (EV.cfg && EV.cfg.on) setTimeout(rtConectar, 1200);
   // ---- generador de QR (modo bytes, corrección M, versiones 1-10): para el código del celular
   const QRG = (() => {
     const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
