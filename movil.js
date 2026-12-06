@@ -55,6 +55,22 @@
     waGuardar: function (x) { return put("wa", x); }
   };
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  // abierto en Chrome (no en la app de Android): ofrecer descargar la app
+  var APK = "https://github.com/MarcoD3V3/pasteleria-celular/releases/latest/download/Pasteleria.apk";
+  try {
+    if (/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem("enApp", "1");
+    var enApp = sessionStorage.getItem("enApp") === "1" || matchMedia("(display-mode: standalone)").matches;
+    if (/Android/i.test(navigator.userAgent) && !enApp) window.addEventListener("load", function () {
+      var d = document.createElement("div");
+      d.id = "apk-bar";
+      d.style.cssText = "position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:500;background:#2b5c6e;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:500 14px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center";
+      d.innerHTML = '<span style="font-size:26px">📲</span><span style="flex:1"><b>App de Android</b><br><small>Descárgala e instálala. Si ya la tienes, abre la app «Pastelería».</small></span>'
+        + '<a href="' + APK + '" style="background:#fff;color:#2b5c6e;padding:9px 12px;border-radius:10px;font-weight:700;text-decoration:none">Descargar</a>'
+        + '<button type="button" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:20px;padding:4px">✕</button>';
+      d.querySelector("button").onclick = function () { d.remove(); };
+      document.body.appendChild(d);
+    });
+  } catch (e) {}
   // funciona sin internet: la app se guarda en el celular
   if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 })();
