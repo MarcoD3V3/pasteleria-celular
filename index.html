@@ -8141,7 +8141,7 @@
       const cambios = C.pc && celHuella(state) !== (C.pc0 || C.pc) && celHuella(state) !== C.envio;
       return `<div class="cel-h"><b>📱 Celular ↔ PC</b><button type="button" class="ico" data-cel="x" aria-label="Cerrar">✕</button></div>
         <p class="cel-s">${C.recibido ? `Datos de la PC del <b>${esc(fx(new Date(C.pcT || C.recibido).toISOString().slice(0, 10)))}</b> · recibidos ${esc(haceTxt(C.recibido))}` : "Todavía no recibes los datos de la PC."}</p>
-        ${cambios ? `<p class="cel-w">Tienes cambios que la PC aún no tiene. Mándalos cuando termines.</p>` : C.envio ? `<p class="cel-ok">✓ Lo último ya lo mandaste a la PC.</p>` : ""}
+        ${C.pasadoT ? `<p class="cel-ok">✓ Último pase a la PC: ${esc(haceTxt(C.pasadoT))} · ${C.pasadoN || 0} cambio${C.pasadoN === 1 ? "" : "s"}${celHuella(state) !== C.envio ? " · <b>hay cosas nuevas sin pasar</b>" : " · nada nuevo"}</p>` : cambios ? `<p class="cel-w">Tienes cambios que la PC aún no tiene. Mándalos cuando termines.</p>` : ""}
         <div class="cel-b"><button type="button" class="primary" data-cel="env">📷 Pasar a la PC</button><label class="btn">⬇ Recibir de la PC<input type="file" data-cel="file" hidden></label></div>
         <ol class="cel-p"><li>Todo lo que haces aquí se guarda en el celular al instante.</li><li><b>Pasar a la PC:</b> en la PC aprieta la tecla <kbd>|</kbd>, aquí toca «Pasar a la PC» y apunta la cámara al QR. Va solo lo que cambiaste (mismo Wi-Fi).</li><li>Para traer lo nuevo de la PC: en la PC «Pasar al celular» y aquí «Recibir de la PC».</li></ol>
         <div class="cel-b"><button type="button" class="mini" data-cel="envfile">Pasar a la PC por archivo (sin Wi-Fi)</button></div>
@@ -8327,12 +8327,15 @@
       <div class="cel-b"><button type="button" data-cel="archivo">Celular ↔ PC por archivo</button></div>`;
   }
   function celWifiCerrar() { CEL.modo = ""; CW.llego = null; try { window.desktop && window.desktop.celWifi && window.desktop.celWifi.cerrar(); } catch (e) {} }
+  const celHuellaV = (v) => { const t = JSON.stringify(v === undefined ? null : v); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
   function celAplicar(pkg) {
     flush();
+    const rxv = (state.cel && state.cel.rxv) || {};
     const pN = celNorm(state), conf = []; let n = 0;
     for (const x of pkg.c || []) {
       if (!Array.isArray(x.p) || !x.p.length || ["cel", "cfg", "savedAt", "fecha"].includes(x.p[0])) continue;
       const cur = celGet(pN, x.p), hasO = "o" in x;
+      if (celEsPeso(x.p) && rxv[x.p.join("|")] === celHuellaV(x.n)) continue; // este mismo dato ya llegó antes (y ya decidiste)
       if (celIg(cur, x.n)) continue;
       if (hasO ? celIg(cur, x.o) : cur === undefined) { celSet(pN, x.p, x.n); n++; continue; }
       if (celEsPeso(x.p)) { conf.push(Object.assign({ cur }, x)); continue; }
@@ -8342,6 +8345,14 @@
     return { pN, conf, n };
   }
   function celGuardarN(pN, msg) {
+    const pkg = CW.pkg; state.cel = state.cel || {};
+    if (pkg) {
+      state.cel.rx = ((state.cel.rx || []).concat(pkg.t ? [String(pkg.t)] : [])).slice(-60);
+      const rxv = Object.assign({}, state.cel.rxv || {}), lim = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+      for (const x of pkg.c || []) if (Array.isArray(x.p) && celEsPeso(x.p)) rxv[x.p.join("|")] = celHuellaV(x.n);
+      for (const k of Object.keys(rxv)) if (k.split("|")[1] < lim) delete rxv[k];
+      state.cel.rxv = rxv; CW.pkg = null;
+    }
     const st = celDenorm(pN);
     try { localStorage.setItem(BAKKEY, JSON.stringify(state)); if (DISK) DISK.set(BAKKEY, JSON.stringify(state)); } catch (x) {}
     try { localStorage.setItem(STORAGE, JSON.stringify(st)); if (DISK) DISK.set(STORAGE, JSON.stringify(st)); adopt(JSON.parse(JSON.stringify(st))); flush(); } catch (x) { toast("No se pudo guardar", "d"); return false; }
@@ -8350,8 +8361,11 @@
   async function celWifiLlego(txt) {
     let pkg; try { pkg = JSON.parse(await celDe64(String(txt || "").trim())); } catch (e) { toast("Llegó algo del celular pero no se pudo leer", "d"); return; }
     if (!pkg || pkg.app !== "inventario-pasteleria" || pkg.de !== "celular") { toast("Eso no vino de la app del celular", "w"); return; }
+    const rx = (state.cel && state.cel.rx) || [];
+    if (pkg.t && rx.includes(String(pkg.t))) { toast("✓ Eso ya había llegado antes: no se vuelve a poner encima", "o"); return; }
+    CW.pkg = pkg;
     const R = celAplicar(pkg);
-    if (!R.n && !R.conf.length) { celWifiCerrar(); const o = $("celm"); if (o) o.hidden = true; toast("✓ Llegó del celular: la PC ya tenía todo igual", "o"); return; }
+    if (!R.n && !R.conf.length) { state.cel = state.cel || {}; state.cel.rx = ((state.cel.rx || []).concat(pkg.t ? [String(pkg.t)] : [])).slice(-60); flush(); celWifiCerrar(); const o = $("celm"); if (o) o.hidden = true; toast("✓ Llegó del celular: la PC ya tenía todo igual (nada que poner encima)", "o"); return; }
     if (!R.conf.length) { celGuardarN(R.pN, `✓ ${R.n} cambio${R.n === 1 ? "" : "s"} del celular guardado${R.n === 1 ? "" : "s"}`); return; }
     // primero se guarda lo que no choca; lo que choca se pregunta
     CW.llego = { n: R.n, conf: R.conf, pN: R.pN }; CEL.modo = "wifi"; celPintar();
@@ -8372,6 +8386,18 @@
     const c = celDelta(B || undefined, celNorm(state), [], []);
     return { app: "inventario-pasteleria", v: 2, de: "celular", t: Date.now(), conBase: !!B, c };
   }
+  async function celRevisarPasado() {
+    if (!MOVIL || !(window.desktop && window.desktop.kv)) return;
+    try {
+      const pj = await window.desktop.kv.get("pend"); if (!pj) return; const p = JSON.parse(pj);
+      const pas = await window.desktop.kv.get("pasado"); if (!p || !pas || String(pas) !== String(p.id)) return;
+      await window.desktop.kv.put("base", p.snap); await window.desktop.kv.put("pend", "");
+      state.cel = state.cel || {}; state.cel.envio = celHuella(state); state.cel.pasadoT = Date.now(); state.cel.pasadoN = p.n || 0; flush();
+      toast(`✓ Ya está en la PC (${p.n || 0} cambio${p.n === 1 ? "" : "s"}). La próxima vez solo se manda lo nuevo.`, "o");
+      const o = $("celm"); if (o && !o.hidden) celPintar();
+    } catch (e) {}
+  }
+  if (MOVIL) { document.addEventListener("visibilitychange", () => { if (!document.hidden) celRevisarPasado(); }); window.addEventListener("focus", celRevisarPasado); setTimeout(celRevisarPasado, 1500); }
   function celScanCerrar() { clearInterval(CS.timer); CS.timer = 0; try { CS.stream && CS.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} CS.stream = null; const o = $("celscan"); if (o) o.remove(); }
   function celScanUI(html) { let o = $("celscan"); if (!o) { o = document.createElement("div"); o.id = "celscan"; document.body.appendChild(o); } o.innerHTML = html; return o; }
   async function celScan() {
@@ -8398,8 +8424,9 @@
   async function celScanListo(url) {
     celScanUI(`<div class="cs-msg"><div class="cs-e">⏳</div><h3>Preparando…</h3></div>`);
     const pkg = await celDeltaPkg();
-    if (!pkg.c.length) { celScanUI(`<div class="cs-msg"><div class="cs-e">✅</div><h3>No hay nada nuevo para mandar</h3><p>Todo lo del celular ya es igual a lo que trajiste de la PC.</p><div class="cs-pie"><button type="button" class="primary" data-cs="x">Listo</button></div></div>`); return; }
-    const d = await celB64(JSON.stringify(pkg)); CS.url = url + "#d=" + d;
+    if (!pkg.c.length) { celScanUI(`<div class="cs-msg"><div class="cs-e">✅</div><h3>No hay nada nuevo para mandar</h3><p>Todo lo del celular ya está en la PC: no se vuelve a pasar encima.</p><div class="cs-pie"><button type="button" class="primary" data-cs="x">Listo</button></div></div>`); return; }
+    CS.pend = { id: String(pkg.t), snap: JSON.stringify(celNorm(state)), n: pkg.c.length };
+    const d = await celB64(JSON.stringify(pkg)); CS.url = url + "#d=" + d + "&id=" + pkg.t;
     const np = pkg.c.filter((x) => celEsPeso(x.p) && x.p[2] === "pesos").length;
     celScanUI(`<div class="cs-msg"><div class="cs-e">📶</div><h3>PC encontrada</h3>
       <p>Se manda${pkg.c.length === 1 ? "" : "n"} <b>${pkg.c.length} cambio${pkg.c.length === 1 ? "" : "s"}</b>${np ? ` (${np} peso${np === 1 ? "" : "s"})` : ""}.${pkg.conBase ? "" : "<br><small>Como aún no recibiste los datos de la PC, se manda todo lo del celular.</small>"}</p>
@@ -8410,7 +8437,9 @@
     const b = e.target.closest("[data-cs]"); if (!b) return; const v = b.dataset.cs;
     if (v === "x") { celScanCerrar(); return; }
     if (v === "archivo") { celScanCerrar(); celEnviar(); return; }
-    if (v === "mandar" && CS.url) { const w = window.open(CS.url, "_blank"); if (!w) location.href = CS.url; state.cel = state.cel || {}; state.cel.envio = celHuella(state); flush(); celScanCerrar(); toast("Mandado: mira la PC", "o"); return; }
+    if (v === "mandar" && CS.url) {
+      try { if (window.desktop.kv && CS.pend) window.desktop.kv.put("pend", JSON.stringify(CS.pend)); } catch (x) {}
+      const w = window.open(CS.url, "_blank"); if (!w) location.href = CS.url; celScanCerrar(); toast("Mandando… cuando salga «¡Listo!», vuelve aquí", "o"); return; }
   });
   async function fbActualizar() {
     if (!(window.desktop && window.desktop.fbh)) { toast("Esto funciona en el programa de escritorio", "w"); return; }

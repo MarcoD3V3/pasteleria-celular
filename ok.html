@@ -1,0 +1,5 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasado a la PC</title>
+<style>body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#0e1b20;color:#e2eef1;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box}.c{max-width:380px}.e{font-size:64px}h2{color:#5fd49a}a{display:inline-block;margin-top:18px;background:#6cc0d6;color:#0e1b20;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none}</style></head>
+<body><div class="c"><div class="e">✅</div><h2>¡Listo! Ya está en la PC</h2><p>El celular anotó lo que pasaste: la próxima vez solo se manda lo nuevo.</p><p>Cierra esta ventana y vuelve a la app.</p></div>
+<script>(function(){var id=new URLSearchParams(location.hash.slice(1)).get("id");if(!id)return;var r=indexedDB.open("inventario-pasteleria",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv");};
+r.onsuccess=function(){try{var t=r.result.transaction("kv","readwrite");t.objectStore("kv").put(String(id),"x:pasado");}catch(e){}};})();</script></body></html>
