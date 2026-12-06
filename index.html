@@ -2009,6 +2009,47 @@
     html.movil [data-pdsub="res"] { display: none !important; }
     html.movil .sbt-ay, html.movil .fx-ex { display: none !important; }
     html.movil #v-inicio .ini-acc button { flex: 1 1 calc(50% - 8px); justify-content: center; min-height: 48px; }
+
+    /* ===================== MODO RÁPIDO Y TECLADO EN CELULAR: que todo calce ===================== */
+    @media (max-width: 520px) {
+      #rapido .qtb { gap: 4px; padding: 6px 8px 10px; }
+      #rapido .qtb > button, #rapido .qtb .q-nav button { width: 36px; height: 36px; min-width: 0; flex: none; padding: 0; }
+      #rapido .qtb .q-nav { gap: 4px; flex: none; }
+      #rapido .qtb .q-mid { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+      #rapido .qtb #q-pos { white-space: nowrap; }
+      #rapido .qtb #q-prog { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .7rem; }
+      #rapido .q-body { padding-left: 8px; padding-right: 8px; overflow-x: hidden; }
+      #rapido .card { padding-left: 14px; padding-right: 14px; max-width: 100%; }
+      #rapido .card .c-top { gap: 10px; }
+      #rapido .card .nm { font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }
+      #rapido .card .c-main { grid-template-columns: minmax(0, 1fr) minmax(0, 46%) !important; gap: 10px; }
+      #rapido .card .c-main > * { min-width: 0; }
+      #rapido .card .num.big { width: 100%; min-width: 0; font-size: 2rem; }
+      #rapido .qenv, #rapido .qenv > * { min-width: 0; max-width: 100%; }
+      #rapido .qe-l { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px; padding: 5px; }
+      #rapido .qe-l .qe-n { display: none; }
+      #rapido .qe-l small { flex: 1 1 100%; text-align: center; font-weight: 700; }
+      #rapido .qe-l button { flex: 0 0 26px; width: 26px; height: 28px; margin: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
+      #rapido .qe-l .qe-x { flex: 1 1 100%; width: auto; height: 26px; }
+      #rapido .qe-l b { flex: 1 1 auto; min-width: 0; text-align: center; font-size: .85rem; }
+      #rapido .qtb #q-mic { display: none; }
+      #rapido .qenv button { overflow-wrap: anywhere; }
+      #rapido .qe-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      #rapido .q-act { gap: 6px; padding-left: 8px; padding-right: 8px; }
+      #rapido .q-act button { min-width: 0; flex: 1 1 0; padding: 6px 4px; font-size: .8rem; }
+      /* teclado */
+      #kp { padding-left: 8px; padding-right: 8px; }
+      #kp .kp-top { gap: 6px; }
+      #kp .kp-lab { min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #kp .kp-val { flex: none; }
+      #kp .kp-quick { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+      #kp .kp-quick button { min-height: 36px; font-size: .78rem; line-height: 1.05; min-width: 0; }
+      #kp .kp-grid { grid-template-rows: repeat(4, 50px); gap: 5px; }
+    }
+    @media (max-width: 520px) and (max-height: 760px) {
+      #kp .kp-grid { grid-template-rows: repeat(4, 44px); }
+      #kp .kp-quick button { min-height: 32px; }
+    }
   </style>
 </head>
 <body>
