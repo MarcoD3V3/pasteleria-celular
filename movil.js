@@ -52,7 +52,9 @@
     },
     // lo que manda la PC (FBH y WhatsApp) se guarda en el celular
     fbhGuardar: function (raw) { return put("fbh", raw); },
-    waGuardar: function (x) { return put("wa", x); }
+    waGuardar: function (x) { return put("wa", x); },
+    // memoria aparte (p. ej. cómo venían los datos de la PC, para mandar luego solo lo cambiado)
+    kv: { get: function (k) { return get("x:" + k).catch(function () { return null; }); }, put: function (k, v) { return put("x:" + k, v); } }
   };
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   // abierto en Chrome (no en la app de Android): ofrecer descargar la app

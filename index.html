@@ -2022,21 +2022,25 @@
       #rapido .card { padding-left: 14px; padding-right: 14px; max-width: 100%; }
       #rapido .card .c-top { gap: 10px; }
       #rapido .card .nm { font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }
-      #rapido .card .c-main { grid-template-columns: minmax(0, 1fr) minmax(0, 46%) !important; gap: 10px; }
+      /* balanza arriba a lo ancho; envases debajo en cuadrícula compacta (antes era una columna larguísima) */
+      #rapido .card .c-main { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
       #rapido .card .c-main > * { min-width: 0; }
-      #rapido .card .num.big { width: 100%; min-width: 0; font-size: 2rem; }
-      #rapido .qenv, #rapido .qenv > * { min-width: 0; max-width: 100%; }
-      #rapido .qe-l { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px; padding: 5px; }
-      #rapido .qe-l .qe-n { display: none; }
-      #rapido .qe-l small { flex: 1 1 100%; text-align: center; font-weight: 700; }
-      #rapido .qe-l button { flex: 0 0 26px; width: 26px; height: 28px; margin: 0; min-height: 0; padding: 0; display: grid; place-items: center; }
-      #rapido .qe-l .qe-x { flex: 1 1 100%; width: auto; height: 26px; }
-      #rapido .qe-l b { flex: 1 1 auto; min-width: 0; text-align: center; font-size: .85rem; }
+      #rapido .card .num.big { width: 100%; min-width: 0; font-size: 2.1rem; }
+      #rapido .qenv { min-width: 0; max-width: 100%; padding: 8px; }
+      #rapido .qenv > * { min-width: 0; max-width: 100%; }
+      #rapido .qe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px; }
+      #rapido .qe-grid .qe-b { min-height: 52px; padding: 6px 4px; font-size: .78rem; line-height: 1.15; overflow-wrap: anywhere; }
+      #rapido .qe-grid .qe-b small { font-size: .7rem; }
+      #rapido .qe-l { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 6px 8px; }
+      #rapido .qe-l .qe-n { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+      #rapido .qe-l small { display: none; }
+      #rapido .qe-l button { flex: 0 0 34px; width: 34px; height: 34px; min-height: 0; padding: 0; margin: 0; display: grid; place-items: center; }
+      #rapido .qe-l b { flex: none; min-width: 26px; text-align: center; }
+      #rapido .qe-f { display: flex; gap: 6px; } #rapido .qe-f button { flex: 1 1 0; min-width: 0; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #rapido .qtb #q-mic { display: none; }
-      #rapido .qenv button { overflow-wrap: anywhere; }
-      #rapido .qe-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      body:has(#rapido:not([hidden])) #tzb { display: none !important; }
       #rapido .q-act { gap: 6px; padding-left: 8px; padding-right: 8px; }
-      #rapido .q-act button { min-width: 0; flex: 1 1 0; padding: 6px 4px; font-size: .8rem; }
+      #rapido .q-act button { min-width: 0; flex: 1 1 0; padding: 6px 4px; font-size: .78rem; line-height: 1.2; min-height: 48px; height: auto; }
       /* teclado */
       #kp { padding-left: 8px; padding-right: 8px; }
       #kp .kp-top { gap: 6px; }
@@ -2050,6 +2054,21 @@
       #kp .kp-grid { grid-template-rows: repeat(4, 44px); }
       #kp .kp-quick button { min-height: 32px; }
     }
+
+    /* ===================== PASAR A LA PC CON QR ===================== */
+    .cw-qr { display: grid; place-items: center; margin: 6px 0 10px; }
+    .cw-qr .cel-qr { width: min(300px, 70vw); height: auto; border-radius: 12px; padding: 0; background: #fff; }
+    .cw-t td { vertical-align: middle; } .cw-ck { white-space: nowrap; font-size: .85rem; }
+    #celm kbd, #celscan kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; border: 1px solid var(--line2); border-radius: 5px; font-family: var(--mono, monospace); font-weight: 700; text-align: center; }
+    #celscan { position: fixed; inset: 0; z-index: 700; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #celscan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #celscan .cs-marco { position: relative; width: min(70vw, 280px); aspect-ratio: 1; border-radius: 22px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); border: 3px solid #6cc0d6; }
+    #celscan .cs-top { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px; text-align: center; display: grid; gap: 4px; text-shadow: 0 1px 4px #000; }
+    #celscan .cs-top b { font-size: 1.15rem; }
+    #celscan .cs-pie { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px; display: flex; gap: 10px; }
+    #celscan .cs-pie button { flex: 1; min-height: 50px; border-radius: 14px; font-weight: 700; }
+    #celscan .cs-msg { position: relative; background: var(--paper); color: var(--ink); width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+    #celscan .cs-msg .cs-e { font-size: 3.4rem; } #celscan .cs-msg h3 { margin: 8px 0; } #celscan .cs-msg p { color: var(--muted); max-width: 340px; }
   </style>
 </head>
 <body>
@@ -8109,20 +8128,23 @@
       try { if (P.wa) await window.desktop.waGuardar(P.wa); } catch (e) {}
       const st = P.state; st.cel = { pc: P.huella, pcT: P.t, recibido: Date.now() };
       try { localStorage.setItem(STORAGE, JSON.stringify(st)); adopt(JSON.parse(JSON.stringify(st))); flush(); } catch (e) { toast("No hay espacio en el celular para guardar", "d"); return; }
+      try { if (window.desktop.kv) await window.desktop.kv.put("base", JSON.stringify(celNorm(st))); } catch (e) {}
       toast("✓ Datos de la PC recibidos", "o"); setTimeout(() => location.reload(), 500); return;
     }
     if (P.de !== "celular") { toast("Ese archivo salió de la PC: ábrelo en el celular", "w"); return; }
     CEL.pkg = P; CEL.L = celDif(P.state, celBase(P.base)); CEL.pisar = new Set(); celPintar();
   }
   function celHtml() {
+    if (CEL.modo === "wifi" && !MOVIL) return celWifiHtml();
     const C = state.cel || {}, P = CEL.pkg;
     if (MOVIL) {
       const cambios = C.pc && celHuella(state) !== (C.pc0 || C.pc) && celHuella(state) !== C.envio;
       return `<div class="cel-h"><b>📱 Celular ↔ PC</b><button type="button" class="ico" data-cel="x" aria-label="Cerrar">✕</button></div>
         <p class="cel-s">${C.recibido ? `Datos de la PC del <b>${esc(fx(new Date(C.pcT || C.recibido).toISOString().slice(0, 10)))}</b> · recibidos ${esc(haceTxt(C.recibido))}` : "Todavía no recibes los datos de la PC."}</p>
         ${cambios ? `<p class="cel-w">Tienes cambios que la PC aún no tiene. Mándalos cuando termines.</p>` : C.envio ? `<p class="cel-ok">✓ Lo último ya lo mandaste a la PC.</p>` : ""}
-        <div class="cel-b"><button type="button" class="primary" data-cel="env">⬆ Pasar a la PC</button><label class="btn">⬇ Recibir de la PC<input type="file" data-cel="file" hidden></label></div>
-        <ol class="cel-p"><li>Todo lo que haces aquí se guarda en el celular al instante.</li><li>Al terminar: «Pasar a la PC», mándalo por WhatsApp/Drive y en la PC «Celular» → «Recibir del celular». Ahí se guarda <b>todo</b>: pesos, producción, pedidos, reservas, recetas, cierre…</li><li>Para traer lo nuevo de la PC: en la PC «Pasar al celular» y aquí «Recibir de la PC».</li></ol>
+        <div class="cel-b"><button type="button" class="primary" data-cel="env">📷 Pasar a la PC</button><label class="btn">⬇ Recibir de la PC<input type="file" data-cel="file" hidden></label></div>
+        <ol class="cel-p"><li>Todo lo que haces aquí se guarda en el celular al instante.</li><li><b>Pasar a la PC:</b> en la PC aprieta la tecla <kbd>|</kbd>, aquí toca «Pasar a la PC» y apunta la cámara al QR. Va solo lo que cambiaste (mismo Wi-Fi).</li><li>Para traer lo nuevo de la PC: en la PC «Pasar al celular» y aquí «Recibir de la PC».</li></ol>
+        <div class="cel-b"><button type="button" class="mini" data-cel="envfile">Pasar a la PC por archivo (sin Wi-Fi)</button></div>
         <p class="cel-n">Leer FBH y los asistentes de requisición y tandas se hacen en la PC. Todo lo que la PC leyó de FBH viene en el archivo.</p>`;
     }
     const pasa = C.expT ? `Último paso al celular: ${esc(haceTxt(C.expT))}${celHuella(state) !== C.exp ? " · la PC cambió después" : ""}` : "Aún no pasaste datos al celular.";
@@ -8137,7 +8159,8 @@
     }
     return `<div class="cel-h"><b>📱 Celular ↔ PC</b><button type="button" class="ico" data-cel="x" aria-label="Cerrar">✕</button></div>
       <p class="cel-s">${pasa}</p>
-      <div class="cel-b"><button type="button" class="primary" data-cel="env">⬆ Pasar al celular</button><label class="btn">⬇ Recibir del celular<input type="file" data-cel="file" hidden></label></div>
+      <div class="cel-b"><button type="button" class="primary" data-cel="wifi">📶 Recibir del celular con QR <kbd>|</kbd></button></div>
+      <div class="cel-b"><button type="button" data-cel="env">⬆ Pasar al celular</button><label class="btn">⬇ Recibir del celular (archivo)<input type="file" data-cel="file" hidden></label></div>
       ${rec}
       <ol class="cel-p"><li>«Pasar al celular»: se guarda un archivo con todo (tus datos + lo leído de FBH). Mándalo a tu celular por WhatsApp, Drive o cable.</li><li>En el celular: «Celular» → «Recibir de la PC».</li><li>Al terminar en el celular: «Mandar a la PC», y aquí «Recibir del celular».</li></ol>
       <div class="cel-app">${CEL_QR}<div><b>Instalar la app en el celular (Android)</b><p>Escanea con la cámara del celular: la app se descarga sola.</p><ul><li>Toca <b>«Abrir»</b> cuando baje → <b>«Instalar»</b> (si Android pregunta, permite instalar desde Chrome).</li><li><b>Si ya la tienes:</b> en esa página toca «Abrir la app».</li></ul><small>${esc(CEL_URL)}</small></div></div>`;
@@ -8145,13 +8168,21 @@
   const CEL_URL = "https://marcod3v3.github.io/instalar/";
   const CEL_QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges" class="cel-qr" role="img" aria-label="Código QR para instalar la app"><rect width="100%" height="100%" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM28 12h1v1h-1zM31 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM32 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM15 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM32 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM10 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM12 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM31 26h1v1h-1zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM24 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM24 31h1v1h-1zM31 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM27 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1z" fill="#000"/></svg>`;
   function celPintar() { let o = $("celm"); if (!o) { o = document.createElement("div"); o.id = "celm"; o.innerHTML = `<div class="cel-in"></div>`; document.body.appendChild(o); } o.hidden = false; o.querySelector(".cel-in").innerHTML = celHtml(); }
-  function celCerrar() { const o = $("celm"); if (o) o.hidden = true; CEL.pkg = null; }
+  function celCerrar() { const o = $("celm"); if (o) o.hidden = true; CEL.pkg = null; if (CEL.modo === "wifi") celWifiCerrar(); }
   document.addEventListener("click", (e) => {
     if (e.target.closest("#nav-cel, #btn-cel")) { celPintar(); return; }
     const o = $("celm"); if (o && e.target === o) { celCerrar(); return; }
     const b = e.target.closest("[data-cel]"); if (!b || b.tagName === "INPUT") return; const v = b.dataset.cel;
+    if ((v === "x" || v === "nada") && CW.llego) { const L = CW.llego; CW.llego = null; celCerrar(); celGuardarN(L.pN, `✓ ${L.n} cambio${L.n === 1 ? "" : "s"} del celular guardado${L.n === 1 ? "" : "s"} · los que chocaban quedaron como en la PC`); return; }
     if (v === "x" || v === "nada") { celCerrar(); return; }
-    if (v === "env") { celEnviar(); return; }
+    if (v === "env") { if (MOVIL) celScan(); else celEnviar(); return; }
+    if (v === "envfile") { celEnviar(); return; }
+    if (v === "wifi") { celWifiAbrir(); return; }
+    if (v === "archivo") { celWifiCerrar(); celPintar(); return; }
+    if (v === "cwred") { CW.i = (CW.i + 1) % CW.ips.length; celPintar(); return; }
+    if ((v === "cwok" || v === "cwtodos") && CW.llego) { const L = CW.llego;
+      L.conf.forEach((x, i) => { const ck = document.querySelector(`[data-cwc="${i}"]`); if (v === "cwtodos" || (ck && ck.checked)) celSet(L.pN, x.p, x.n); });
+      celGuardarN(L.pN, `✓ Guardado lo del celular`); return; }
     if (v === "unirtodo" && CEL.pkg) {
       let st; try { st = celTodo(CEL.pkg, CEL.pisar); } catch (x) { toast("No se pudo unir: " + x.message, "d"); return; }
       try { localStorage.setItem(BAKKEY, JSON.stringify(state)); if (DISK) DISK.set(BAKKEY, JSON.stringify(state)); } catch (x) {}
@@ -8168,6 +8199,219 @@
     if (t.dataset.celp) { if (t.checked) CEL.pisar.add(t.dataset.celp); else CEL.pisar.delete(t.dataset.celp); const b = document.querySelector('[data-cel="unir"]'); if (b) b.textContent = `Unir pesos (${(CEL.L || []).filter((x) => x.nuevo).length + CEL.pisar.size})`; } });
   // en el celular, sin datos todavía: abrir el paso de datos
   if (MOVIL && state.cel && state.cel.recibido && !state.cel.pc0) setTimeout(() => { state.cel.pc0 = celHuella(state); flush(); }, 1500);
+  // ---- generador de QR (modo bytes, corrección M, versiones 1-10): para el código del celular
+  const QRG = (() => {
+    const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+    const rawMods = (v) => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+    const dataCw = (v) => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+    const gfMul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z & 0xff; };
+    function rsDiv(deg) { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
+      for (let i = 0; i < deg; i++) { for (let j = 0; j < r.length; j++) { r[j] = gfMul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = gfMul(root, 0x02); } return r; }
+    function rsRem(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gfMul(c, f); }); } return r; }
+    function alignPos(v) { if (v === 1) return []; const n = Math.floor(v / 7) + 2, step = v === 32 ? 26 : Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2, r = [6];
+      for (let p = v * 4 + 10; r.length < n; p -= step) r.splice(1, 0, p); return r; }
+    function matriz(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let v = 1; for (; v <= 10; v++) { const cc = v < 10 ? 8 : 16; if (4 + cc + bytes.length * 8 <= dataCw(v) * 8) break; }
+      if (v > 10) throw new Error("texto muy largo para el QR");
+      const bits = [], put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach((b) => put(b, 8));
+      const cap = dataCw(v) * 8; put(0, Math.min(4, cap - bits.length)); put(0, (8 - (bits.length % 8)) % 8);
+      for (let pad = 0xec; bits.length < cap; pad ^= 0xec ^ 0x11) put(pad, 8);
+      const data = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+      // bloques + corrección
+      const nb = BLK[v], ecl = ECC[v], raw = Math.floor(rawMods(v) / 8), nShort = nb - (raw % nb), shortLen = Math.floor(raw / nb), div = rsDiv(ecl), blocks = [];
+      for (let i = 0, k = 0; i < nb; i++) { const dl = shortLen - ecl + (i < nShort ? 0 : 1), dat = data.slice(k, k + dl); k += dl; const ec = rsRem(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ec)); }
+      const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - ecl || j >= nShort) all.push(b[i]); });
+      // armar la matriz
+      const size = v * 4 + 17, M = [], F = [];
+      for (let y = 0; y < size; y++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+      const fn = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+      for (let i = 0; i < size; i++) { fn(6, i, i % 2 === 0); fn(i, 6, i % 2 === 0); }
+      const finder = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < size && yy >= 0 && yy < size) fn(xx, yy, d !== 2 && d !== 4); } };
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      const ap = alignPos(v), na = ap.length;
+      for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) { if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fn(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+      const formato = (mask) => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412;
+        for (let i = 0; i <= 5; i++) fn(8, i, ((b >>> i) & 1) !== 0); fn(8, 7, ((b >>> 6) & 1) !== 0); fn(8, 8, ((b >>> 7) & 1) !== 0); fn(7, 8, ((b >>> 8) & 1) !== 0);
+        for (let i = 9; i < 15; i++) fn(14 - i, 8, ((b >>> i) & 1) !== 0);
+        for (let i = 0; i < 8; i++) fn(size - 1 - i, 8, ((b >>> i) & 1) !== 0); for (let i = 8; i < 15; i++) fn(8, size - 15 + i, ((b >>> i) & 1) !== 0); fn(8, size - 8, true); };
+      formato(0);
+      if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1f25); const b = (v << 12) | r;
+        for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) !== 0, a = size - 11 + (i % 3), c = Math.floor(i / 3); fn(a, c, bit); fn(c, a, bit); } }
+      // datos en zigzag
+      let i = 0;
+      for (let right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+          if (!F[y][x] && i < all.length * 8) { M[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; i++; } } }
+      // máscara con menos penalidad
+      const masc = (m) => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { if (F[y][x]) continue; let inv;
+        switch (m) { case 0: inv = (x + y) % 2 === 0; break; case 1: inv = y % 2 === 0; break; case 2: inv = x % 3 === 0; break; case 3: inv = (x + y) % 3 === 0; break;
+          case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break; case 5: inv = ((x * y) % 2) + ((x * y) % 3) === 0; break;
+          case 6: inv = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0; break; default: inv = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0; }
+        if (inv) M[y][x] = !M[y][x]; } };
+      const pen = () => { let p = 0, dark = 0;
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { if (M[y][x]) dark++; if (x < size - 1 && y < size - 1) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; } }
+        for (let t = 0; t < 2; t++) for (let a = 0; a < size; a++) { let run = 1; const g = (b) => (t ? M[b][a] : M[a][b]);
+          for (let b = 1; b <= size; b++) { if (b < size && g(b) === g(b - 1)) run++; else { if (run >= 5) p += run - 2; run = 1; } }
+          for (let b = 0; b + 6 < size; b++) { const s = [0, 1, 2, 3, 4, 5, 6].map((k) => g(b + k)); if (s[0] && !s[1] && s[2] && s[3] && s[4] && !s[5] && s[6]) {
+            const antes = b >= 4 && !g(b - 1) && !g(b - 2) && !g(b - 3) && !g(b - 4), desp = b + 10 < size && !g(b + 7) && !g(b + 8) && !g(b + 9) && !g(b + 10); if (antes || desp) p += 40; } } }
+        p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10; return p; };
+      let best = 0, bp = Infinity;
+      for (let m = 0; m < 8; m++) { masc(m); formato(m); const p = pen(); if (p < bp) { bp = p; best = m; } masc(m); }
+      masc(best); formato(best);
+      return M;
+    }
+    function svg(text) {
+      const M = matriz(text), n = M.length, q = 4; let d = "";
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (M[y][x]) d += `M${x + q} ${y + q}h1v1h-1z`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" class="cel-qr" role="img" aria-label="Código QR"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+    }
+    return { matriz, svg };
+  })();
+
+  // =====================================================================
+  //  CELULAR → PC POR WI-FI CON QR
+  //  PC: tecla «|» (o «Recibir por Wi-Fi») muestra un QR. Celular: «Pasar a la PC» abre la cámara, lee el QR
+  //  y manda SOLO lo que cambió desde que recibió los datos de la PC. Si un peso ya estaba puesto distinto, la PC pregunta.
+  // =====================================================================
+  const celGet = (o, p) => { let x = o; for (const k of p) { if (!x || typeof x !== "object") return undefined; x = x[k]; } return x; };
+  function celSet(o, p, v) { let x = o; for (let i = 0; i < p.length - 1; i++) { if (!celEsObj(x[p[i]])) x[p[i]] = {}; x = x[p[i]]; } if (v === undefined) delete x[p[p.length - 1]]; else x[p[p.length - 1]] = JSON.parse(JSON.stringify(v)); }
+  function celDelta(B, C, p, out) {
+    if (celIg(B, C)) return out;
+    if (celEsObj(C) && (celEsObj(B) || B === undefined)) { const bo = celEsObj(B) ? B : {}; for (const k of new Set([...Object.keys(bo), ...Object.keys(C)])) celDelta(bo[k], C[k], p.concat(k), out); return out; }
+    const x = { p }; if (B !== undefined) x.o = B; if (C !== undefined) x.n = C; out.push(x); return out;
+  }
+  const CEL_PESOK = ["pesos", "env", "serv", "servNeg", "porc", "pt"];
+  const celEsPeso = (p) => p[0] === "days" && CEL_PESOK.includes(p[2]) && p.length === 4;
+  function celDenorm(o) {
+    const f = state.fecha, d = (o.days || {})[f];
+    o.fecha = f; for (const k of CEL_DAYK) delete o[k]; if (d) Object.assign(o, d);
+    if (!(state.days || {})[f]) delete o.days[f];
+    o.cel = JSON.parse(JSON.stringify(state.cel || {})); o.cfg = JSON.parse(JSON.stringify(state.cfg || {}));
+    return o;
+  }
+  async function celB64(txt) { const u = new Uint8Array(await (await celGz(txt)).arrayBuffer()); let b = ""; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  async function celDe64(t) { const b = atob(t.replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return await celUngz(new Blob([u])); }
+
+  // ---------- PC: el QR y lo que llega ----------
+  const CW = { ips: [], i: 0, port: 0, tok: "", llego: null };
+  async function celWifiAbrir() {
+    if (MOVIL) return;
+    if (!(window.desktop && window.desktop.celWifi)) { toast("Cierra y vuelve a abrir el programa para usar el QR", "w"); return; }
+    let r; try { r = await window.desktop.celWifi.abrir(); } catch (e) { r = { ok: false, err: String(e) }; }
+    if (!r || !r.ok) { toast("No se pudo abrir: " + ((r && r.err) || ""), "d"); return; }
+    if (!r.ips.length) { toast("La PC no está conectada a ningún Wi-Fi", "w"); return; }
+    Object.assign(CW, { ips: r.ips, port: r.port, tok: r.tok, i: Math.min(CW.i, r.ips.length - 1), llego: null });
+    CEL.modo = "wifi"; celPintar();
+  }
+  const celWifiUrl = () => `http://${CW.ips[CW.i].ip}:${CW.port}/p?k=${CW.tok}`;
+  function celWifiHtml() {
+    const L = CW.llego;
+    if (L) {
+      const val = (x, v) => v === undefined ? "—" : celEsPeso(x.p) && x.p[2] === "env" ? (Array.isArray(v) && v.length ? v.map((e) => (e && (e.n || e.nom || e.c)) || "envase").join(" + ") : "sin envase") : typeof v === "object" ? JSON.stringify(v).slice(0, 60) : String(v);
+      const nom = (x) => { if (celEsPeso(x.p)) { const it = BYID[x.p[3]]; return `${esc(fcorta(x.p[1]))} · <b>${esc(it ? it.nombre : x.p[3])}</b>${x.p[2] !== "pesos" ? ` <small>(${esc({ env: "envases", serv: "servicio", servNeg: "servicio", porc: "porciones", pt: "pesadas" }[x.p[2]] || x.p[2])})</small>` : ""}`; } return esc(x.p.join(" › ")); };
+      const un = (x) => (celEsPeso(x.p) && x.p[2] === "pesos" && BYID[x.p[3]] ? " " + esc(unitOf(BYID[x.p[3]])) : "");
+      return `<div class="cel-h"><b>📶 Llegó del celular</b><button type="button" class="ico" data-cel="x" aria-label="Cerrar">✕</button></div>
+        <p class="cel-ok">Llegaron ${L.n ? `<b>${L.n} cambio${L.n === 1 ? "" : "s"}</b> que entran solos y ` : ""}${L.conf.length} que ${L.conf.length === 1 ? "choca" : "chocan"} con la PC. Se guarda al confirmar.</p>
+        <p class="cel-w">${L.conf.length === 1 ? "Este dato ya estaba puesto en la PC y el celular trae otro" : `Estos ${L.conf.length} datos ya estaban puestos en la PC y el celular trae otros`}. Marca los que quieres cambiar por el del celular:</p>
+        <div class="cel-t"><table class="fx-t cw-t"><tbody>${L.conf.map((x, i) => `<tr><td>${nom(x)}</td><td class="r">PC: <b>${esc(val(x, x.cur))}</b>${un(x)}<br>Celular: <b>${esc(val(x, x.n))}</b>${un(x)}</td><td><label class="cw-ck"><input type="checkbox" data-cwc="${i}"> usar el del celular</label></td></tr>`).join("")}</tbody></table></div>
+        <div class="cel-b"><button type="button" class="primary" data-cel="cwok">✓ Confirmar</button><button type="button" data-cel="cwtodos">Usar todos los del celular</button></div>`;
+    }
+    const otras = CW.ips.length > 1 ? `<button type="button" class="mini" data-cel="cwred">¿No llega? probar otra red (${CW.i + 1}/${CW.ips.length})</button>` : "";
+    return `<div class="cel-h"><b>📶 Recibir del celular</b><button type="button" class="ico" data-cel="x" aria-label="Cerrar">✕</button></div>
+      <div class="cw-qr">${QRG.svg(celWifiUrl())}</div>
+      <ol class="cel-p"><li>En el celular abre la app → <b>«Pasar a la PC»</b>.</li><li>Apunta la cámara a este QR y toca <b>«Mandar»</b>.</li><li>Llega solo lo que cambiaste. Si un peso ya estaba puesto distinto, aquí te pregunto.</li></ol>
+      <p class="cel-n">El celular y la PC tienen que estar en el <b>mismo Wi-Fi</b>. La primera vez, si Windows pregunta, toca <b>«Permitir»</b>. · ${esc(CW.ips[CW.i].ip)} ${otras}</p>
+      <div class="cel-b"><button type="button" data-cel="archivo">Celular ↔ PC por archivo</button></div>`;
+  }
+  function celWifiCerrar() { CEL.modo = ""; CW.llego = null; try { window.desktop && window.desktop.celWifi && window.desktop.celWifi.cerrar(); } catch (e) {} }
+  function celAplicar(pkg) {
+    flush();
+    const pN = celNorm(state), conf = []; let n = 0;
+    for (const x of pkg.c || []) {
+      if (!Array.isArray(x.p) || !x.p.length || ["cel", "cfg", "savedAt", "fecha"].includes(x.p[0])) continue;
+      const cur = celGet(pN, x.p), hasO = "o" in x;
+      if (celIg(cur, x.n)) continue;
+      if (hasO ? celIg(cur, x.o) : cur === undefined) { celSet(pN, x.p, x.n); n++; continue; }
+      if (celEsPeso(x.p)) { conf.push(Object.assign({ cur }, x)); continue; }
+      if (Array.isArray(cur) && Array.isArray(x.n)) { celSet(pN, x.p, celMez(hasO ? x.o : undefined, cur, x.n)); n++; continue; }
+      if (hasO) conf.push(Object.assign({ cur }, x)); // sin saber cómo estaba antes: se queda lo de la PC
+    }
+    return { pN, conf, n };
+  }
+  function celGuardarN(pN, msg) {
+    const st = celDenorm(pN);
+    try { localStorage.setItem(BAKKEY, JSON.stringify(state)); if (DISK) DISK.set(BAKKEY, JSON.stringify(state)); } catch (x) {}
+    try { localStorage.setItem(STORAGE, JSON.stringify(st)); if (DISK) DISK.set(STORAGE, JSON.stringify(st)); adopt(JSON.parse(JSON.stringify(st))); flush(); } catch (x) { toast("No se pudo guardar", "d"); return false; }
+    celWifiCerrar(); toast(msg, "o"); setTimeout(() => location.reload(), 700); return true;
+  }
+  async function celWifiLlego(txt) {
+    let pkg; try { pkg = JSON.parse(await celDe64(String(txt || "").trim())); } catch (e) { toast("Llegó algo del celular pero no se pudo leer", "d"); return; }
+    if (!pkg || pkg.app !== "inventario-pasteleria" || pkg.de !== "celular") { toast("Eso no vino de la app del celular", "w"); return; }
+    const R = celAplicar(pkg);
+    if (!R.n && !R.conf.length) { celWifiCerrar(); const o = $("celm"); if (o) o.hidden = true; toast("✓ Llegó del celular: la PC ya tenía todo igual", "o"); return; }
+    if (!R.conf.length) { celGuardarN(R.pN, `✓ ${R.n} cambio${R.n === 1 ? "" : "s"} del celular guardado${R.n === 1 ? "" : "s"}`); return; }
+    // primero se guarda lo que no choca; lo que choca se pregunta
+    CW.llego = { n: R.n, conf: R.conf, pN: R.pN }; CEL.modo = "wifi"; celPintar();
+    try { if (window.desktop && window.desktop.avisar) {} } catch (e) {}
+  }
+  if (!MOVIL && window.desktop && window.desktop.celWifi) window.desktop.celWifi.alLlegar((t) => celWifiLlego(t));
+  document.addEventListener("keydown", (e) => {
+    if (MOVIL || e.key !== "|" || e.ctrlKey || e.metaKey) return;
+    const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault(); celWifiAbrir();
+  });
+
+  // ---------- celular: cámara que lee el QR de la PC y manda lo que cambió ----------
+  const CS = { stream: null, timer: 0, url: "", delta: null };
+  async function celDeltaPkg() {
+    flush();
+    let B = null; try { const j = window.desktop && window.desktop.kv ? await window.desktop.kv.get("base") : null; if (j) B = JSON.parse(j); } catch (e) {}
+    const c = celDelta(B || undefined, celNorm(state), [], []);
+    return { app: "inventario-pasteleria", v: 2, de: "celular", t: Date.now(), conBase: !!B, c };
+  }
+  function celScanCerrar() { clearInterval(CS.timer); CS.timer = 0; try { CS.stream && CS.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} CS.stream = null; const o = $("celscan"); if (o) o.remove(); }
+  function celScanUI(html) { let o = $("celscan"); if (!o) { o = document.createElement("div"); o.id = "celscan"; document.body.appendChild(o); } o.innerHTML = html; return o; }
+  async function celScan() {
+    const o0 = $("celm"); if (o0) o0.hidden = true;
+    const pie = `<div class="cs-pie"><button type="button" data-cs="x">Cancelar</button><button type="button" data-cs="archivo">Mandar por archivo</button></div>`;
+    if (!("BarcodeDetector" in window) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      celScanUI(`<div class="cs-msg"><div class="cs-e">📷</div><h3>Este celular no puede leer el QR aquí</h3><p>Usa «Mandar por archivo».</p>${pie}</div>`); return; }
+    let det; try { const f = await BarcodeDetector.getSupportedFormats(); if (!f.includes("qr_code")) throw 0; det = new BarcodeDetector({ formats: ["qr_code"] }); }
+    catch (e) { celScanUI(`<div class="cs-msg"><div class="cs-e">📷</div><h3>Este celular no puede leer el QR aquí</h3><p>Usa «Mandar por archivo».</p>${pie}</div>`); return; }
+    const o = celScanUI(`<video playsinline muted autoplay></video><div class="cs-marco"></div><div class="cs-top"><b>Apunta al QR de la PC</b><small>En la PC aprieta la tecla <kbd>|</kbd></small></div>${pie}`);
+    try { CS.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); }
+    catch (e) { celScanUI(`<div class="cs-msg"><div class="cs-e">🚫</div><h3>No se pudo abrir la cámara</h3><p>Dale permiso de cámara a la app y prueba otra vez.</p>${pie}</div>`); return; }
+    const v = o.querySelector("video"); v.srcObject = CS.stream; try { await v.play(); } catch (e) {}
+    let ocupado = false;
+    CS.timer = setInterval(async () => {
+      if (ocupado || !v.videoWidth) return; ocupado = true;
+      try { const L = await det.detect(v); const q = L.map((x) => x.rawValue).find((t) => /^http:\/\/[\w.-]+:\d+\/p\?k=[0-9a-f]+$/.test(t));
+        if (q) { celScanCerrar(); celScanListo(q); }
+        else if (L.length) { const t = o.querySelector(".cs-top small"); if (t) t.textContent = "Ese QR no es el de la PC: en la PC aprieta la tecla |"; } }
+      catch (e) {}
+      ocupado = false;
+    }, 300);
+  }
+  async function celScanListo(url) {
+    celScanUI(`<div class="cs-msg"><div class="cs-e">⏳</div><h3>Preparando…</h3></div>`);
+    const pkg = await celDeltaPkg();
+    if (!pkg.c.length) { celScanUI(`<div class="cs-msg"><div class="cs-e">✅</div><h3>No hay nada nuevo para mandar</h3><p>Todo lo del celular ya es igual a lo que trajiste de la PC.</p><div class="cs-pie"><button type="button" class="primary" data-cs="x">Listo</button></div></div>`); return; }
+    const d = await celB64(JSON.stringify(pkg)); CS.url = url + "#d=" + d;
+    const np = pkg.c.filter((x) => celEsPeso(x.p) && x.p[2] === "pesos").length;
+    celScanUI(`<div class="cs-msg"><div class="cs-e">📶</div><h3>PC encontrada</h3>
+      <p>Se manda${pkg.c.length === 1 ? "" : "n"} <b>${pkg.c.length} cambio${pkg.c.length === 1 ? "" : "s"}</b>${np ? ` (${np} peso${np === 1 ? "" : "s"})` : ""}.${pkg.conBase ? "" : "<br><small>Como aún no recibiste los datos de la PC, se manda todo lo del celular.</small>"}</p>
+      <p><small>Se abre una ventanita que confirma «¡Listo!». Luego vuelve a la app.</small></p>
+      <div class="cs-pie"><button type="button" data-cs="x">Cancelar</button><button type="button" class="primary" data-cs="mandar">⬆ Mandar a la PC</button></div></div>`);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cs]"); if (!b) return; const v = b.dataset.cs;
+    if (v === "x") { celScanCerrar(); return; }
+    if (v === "archivo") { celScanCerrar(); celEnviar(); return; }
+    if (v === "mandar" && CS.url) { const w = window.open(CS.url, "_blank"); if (!w) location.href = CS.url; state.cel = state.cel || {}; state.cel.envio = celHuella(state); flush(); celScanCerrar(); toast("Mandado: mira la PC", "o"); return; }
+  });
   async function fbActualizar() {
     if (!(window.desktop && window.desktop.fbh)) { toast("Esto funciona en el programa de escritorio", "w"); return; }
     try {
