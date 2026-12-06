@@ -1999,6 +1999,16 @@
     }
     @media (min-width: 900px) { #nm-mas, #nm-fondo { display: none !important; }
     }
+
+    /* ===================== APP DEL CELULAR: solo lo práctico (pesar y llenar); gráficos y análisis en la PC ===================== */
+    html.movil .tabs button[data-tab="resumen"], html.movil .tabs button[data-tab="cuadre"] { display: none !important; }
+    html.movil #v-inicio .dp:has([data-ir="produccion:res"], [data-ir="resumen"], [data-ir^="resumen:"], [data-ir="cierre"]) { display: none !important; }
+    html.movil .view .dp:has(.dnw, .fx-cols-w, .fx-bars) { display: none !important; }
+    html.movil .view .dp:has(> .rgl) { display: none !important; }
+    html.movil #v-cierre section.dp:not(.cd-c) { display: none !important; }
+    html.movil [data-pdsub="res"] { display: none !important; }
+    html.movil .sbt-ay, html.movil .fx-ex { display: none !important; }
+    html.movil #v-inicio .ini-acc button { flex: 1 1 calc(50% - 8px); justify-content: center; min-height: 48px; }
   </style>
 </head>
 <body>
@@ -11575,6 +11585,22 @@
   new MutationObserver(marcar).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
   mq.addEventListener && mq.addEventListener("change", cerrar);
   marcar();
+})();
+</script>
+<script>
+// app del celular: lo de gráficos/análisis se ve en la PC; los enlaces que iban allá llevan a lo práctico
+(function () {
+  if (!document.documentElement.classList.contains("movil")) return;
+  function ir(tab) { var b = document.querySelector('.tabs button[data-tab="' + tab + '"]'); if (b) b.click(); }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest('[data-ir], [data-rir]'); if (!a) return;
+    var d = a.getAttribute("data-ir") || a.getAttribute("data-rir") || "";
+    var dest = /^(resumen|cuadre)/.test(d) ? "lista" : d === "produccion:res" ? "produccion" : "";
+    if (!dest) return;
+    e.preventDefault(); e.stopPropagation(); ir(dest);
+  }, true);
+  // si quedó abierta una sección que en el celular no está, ir a Inicio
+  setTimeout(function () { if (/^(resumen|cuadre)$/.test(document.body.dataset.tab || "")) ir("inicio"); }, 300);
 })();
 </script>
 </body>

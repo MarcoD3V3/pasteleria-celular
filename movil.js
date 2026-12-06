@@ -72,5 +72,15 @@
     });
   } catch (e) {}
   // funciona sin internet: la app se guarda en el celular
-  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  // cuando llega una versión nueva, se recarga sola (una vez) para que la veas al toque
+  if ("serviceWorker" in navigator) {
+    var habia = !!navigator.serviceWorker.controller, recargo = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!habia || recargo) return; recargo = true;
+      setTimeout(function () { location.reload(); }, 600);
+    });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {});
+    });
+  }
 })();
