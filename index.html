@@ -2010,6 +2010,12 @@
     html.movil .sbt-ay, html.movil .fx-ex { display: none !important; }
     html.movil #v-inicio .ini-acc button { flex: 1 1 calc(50% - 8px); justify-content: center; min-height: 48px; }
 
+    /* ===================== PC Y CELULAR: solo lo necesario (pesaje, producción, pedidos, cierre, tandas…), sin gráficos ===================== */
+    .tabs button[data-tab="resumen"], [data-pdsub="res"], [data-ir^="resumen"], [data-rir^="resumen"] { display: none !important; }
+    #v-inicio .dp:has([data-ir="produccion:res"], [data-ir="resumen"], [data-ir^="resumen:"]) { display: none !important; }
+    .view .dp:has(.dnw, .fx-cols-w, .fx-bars, .hbars) { display: none !important; }
+    .view .dp:has(> .rgl), .view .dp:has(> .fx-b) { display: none !important; }
+
     /* ===================== MODO RÁPIDO Y TECLADO EN CELULAR: que todo calce ===================== */
     @media (max-width: 520px) {
       #rapido .qtb { gap: 4px; padding: 6px 8px 10px; }
@@ -3704,6 +3710,7 @@
   })();
   var FIL_AUTO = { f: "" };
   function showTab(t) {
+    if (t === "resumen" || (window.desktop && window.desktop.movil && t === "cuadre")) t = "inicio"; // sin gráficos ni análisis
     if (t === "lista" && state.tipo === "diario" && FIL_AUTO.f !== state.fecha && ST.fil !== "hoy") { try { if (pdiaIds()) { FIL_AUTO.f = state.fecha; setFil("hoy"); } } catch (e) {} }
     closeKp();
     ST.tab = t;
@@ -10316,7 +10323,7 @@
         ${x.toca ? `<div class="pd-lt"><button type="button" class="primary" data-pd="abrir:${esc(x.F.key)}:${x.sug > 0 ? x.sug : x.U && x.sugU > 0 ? x.sugU + ":pz" : ""}">Preparar ${esc(pdPrepTxt(x))}</button><small>${x.exR > 0.0005 ? `+${esc(pdFmtR(x.exR, x.F.u))} por reservas · ` : ""}${x.H && x.H.lote ? `como sueles${x.H.dow ? " los " + TZ_DIAS[new Date(hoy() + "T12:00:00").getDay()] : ""} (${x.H.n} veces en FBH/app)` : `lote para ${x.dura} días`}${x.nTandas ? ` · ${x.nTandas} preparaci${x.nTandas === 1 ? "ón" : "ones"}` : ""}</small></div>` : `<div class="pd-lt"><span class="pd-ok">✓ alcanza</span>${x.prox ? `<small>próximo lote: ${esc(pdDiaTxt(x.prox).toLowerCase())}${pdDiaTxt(x.prox).includes("/") ? "" : " " + fcorta(x.prox)}</small>` : ""}</div>`}</div>`; }).join("")}</div>
         <p class="fx-ex">Se prepara <b>todo de una</b>: te lo pide cuando ya no alcanza para mañana (o, si no lo pesas, cada cuántos días lo sueles hacer). La cantidad es <b>lo que sueles preparar</b> según tus tandas de FBH y lo registrado aquí (el mismo día de la semana si hay); si no hay historial, un lote para los días que dura. Uso por día = postres vendidos en los últimos 7 días con ventas (hasta el ${esc(fcorta(d.maxVenta))}) × lo que lleva cada uno. «Hay ≈» = tu último inventario − lo usado desde entonces + lo que registraste aquí.</p>`
       : `<p class="dp-e">${d ? "No hay ventas de postres con subrecetas en los últimos días." : "Con los datos de FBH (programa de escritorio) aquí te digo qué toca preparar según lo que se vende."}</p>`;
-    if (PD.sub === "fbh") PD.sub = "reg"; const sub = PD.sub || "reg", nToca = plan.filter((x) => x.toca).length;
+    if (PD.sub === "fbh" || PD.sub === "res") PD.sub = "reg"; const sub = PD.sub || "reg", nToca = plan.filter((x) => x.toca).length;
     const tab = (k, e, t, sm, c, n) => `<button type="button" class="${sub === k ? "on" : ""}" data-pdsub="${k}" style="--tc:${c}"><span class="e">${e}</span><span>${t}<small>${sm}</small></span>${n ? `<b class="n">${n}</b>` : ""}</button>`;
     const diaNav = `<div class="dha"><button type="button" data-pd="dia:-1" aria-label="Día anterior">‹</button><button type="button" class="${dia === hy ? "on" : ""}" data-pd="dia:0">${esc(pdDiaTxt(dia))}${dia !== hy ? " · " + fcorta(dia) : ""}</button><button type="button" data-pd="dia:1" aria-label="Día siguiente"${dia >= hy ? " disabled" : ""}>›</button></div>`;
     const top = `<div class="sbt-bar"><div class="sbt">${tab("reg", "✍️", "Registrar", "lo que hiciste", "#4fb3c9", 0)}${tab("toca", "🔥", "Qué toca", "según las ventas", "#e8734a", nToca)}${tab("res", "📊", "Resumen", "costos e insumos", "#8b7cf0", 0)}${tab("plan", "🧮", "Planificar", "escalar · cronograma", "#3fb97a", 0)}</div>
@@ -12624,19 +12631,42 @@
 })();
 </script>
 <script>
+// tarjetas acomodadas: sin huecos al final de cada fila (ahora que no hay gráficos, cambia cuántas hay)
+(function () {
+  function span(x, cols) { return x.classList.contains("s3") ? cols : x.classList.contains("s2") ? Math.min(2, cols) : 1; }
+  function fit() {
+    document.querySelectorAll(".view:not([hidden]) .dgrid").forEach(function (g) {
+      var cols = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length; if (!cols) return;
+      var V = Array.prototype.filter.call(g.children, function (x) { return getComputedStyle(x).display !== "none"; });
+      V.forEach(function (x) { x.style.gridColumn = ""; });
+      if (cols < 2) return;
+      var c = 0;
+      V.forEach(function (x, i) {
+        var sp = span(x, cols); if (c + sp > cols) c = 0; c += sp;
+        var nx = V[i + 1], spn = nx ? span(nx, cols) : Infinity;
+        if (c < cols && c + spn > cols) { x.style.gridColumn = "span " + (sp + cols - c); c = 0; } else if (c >= cols) c = 0;
+      });
+    });
+  }
+  var t = 0; function luego() { clearTimeout(t); t = setTimeout(fit, 60); }
+  new MutationObserver(luego).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("resize", luego); setTimeout(fit, 600);
+})();
+</script>
+<script>
 // app del celular: lo de gráficos/análisis se ve en la PC; los enlaces que iban allá llevan a lo práctico
 (function () {
-  if (!document.documentElement.classList.contains("movil")) return;
+  var M = document.documentElement.classList.contains("movil"), QUITA = M ? /^(resumen|cuadre)/ : /^resumen/;
   function ir(tab) { var b = document.querySelector('.tabs button[data-tab="' + tab + '"]'); if (b) b.click(); }
   document.addEventListener("click", function (e) {
     var a = e.target.closest('[data-ir], [data-rir]'); if (!a) return;
     var d = a.getAttribute("data-ir") || a.getAttribute("data-rir") || "";
-    var dest = /^(resumen|cuadre)/.test(d) ? "lista" : d === "produccion:res" ? "produccion" : "";
+    var dest = QUITA.test(d) ? "lista" : d === "produccion:res" ? "produccion" : "";
     if (!dest) return;
     e.preventDefault(); e.stopPropagation(); ir(dest);
   }, true);
   // si quedó abierta una sección que en el celular no está, ir a Inicio
-  setTimeout(function () { if (/^(resumen|cuadre)$/.test(document.body.dataset.tab || "")) ir("inicio"); }, 300);
+  setTimeout(function () { if (QUITA.test(document.body.dataset.tab || "")) ir("inicio"); }, 300);
 })();
 </script>
 </body>
