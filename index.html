@@ -7969,7 +7969,7 @@
     flush();
     let fbh = null, wa = null; if (!MOVIL) { try { fbh = await window.desktop.fbh.datos(); } catch (e) {} try { if (window.desktop.wa) wa = await window.desktop.wa.datos(); } catch (e) {} }
     state.cel = state.cel || {}; const h = celHuella(state);
-    if (MOVIL) state.cel.envio = h; else { state.cel.exp = h; state.cel.expT = Date.now(); }
+    if (MOVIL) state.cel.envio = h; else { state.cel.exp = h; state.cel.expT = Date.now(); celBaseGuardar(h); }
     flush();
     const pkg = { app: "inventario-pasteleria", v: 1, de: MOVIL ? "celular" : "pc", t: Date.now(), huella: h, base: MOVIL ? state.cel.pc || null : h, state, fbh, wa };
     const blob = await celGz(JSON.stringify(pkg)), nom = `pasteleria-${MOVIL ? "celular-a-pc" : "pc-a-celular"}-${celHora()}.json.gz`;
@@ -7979,16 +7979,74 @@
     toast(MOVIL ? "Archivo guardado en Descargas: mándalo a la PC (WhatsApp, Drive, cable…)" : `Archivo listo (${Math.round(blob.size / 1024)} KB): mándalo a tu celular por WhatsApp, Drive o cable`, "o");
     celPintar();
   }
-  // ---- lo que trae el archivo del celular comparado con la PC: solo pesos (para unir sin pisar lo tuyo)
+  // ---- unir TODO lo del celular con la PC, sin perder nada de ninguno de los dos
+  //  Se compara con la copia de lo que la PC mandó: lo que cambió solo en el celular entra; lo que cambió solo en la PC se queda;
+  //  si los dos cambiaron lo mismo, se queda lo de la PC (los pesos se pueden elegir uno por uno).
+  const CEL_DAYK = ["rh", "pft", "rev", "aok", "mhist", "pmeta", "smeta", "porc", "serv", "servNeg", "pesos", "env", "uso", "pt", "tipo", "creado", "exp", "keep", "p1", "re", "fase", "alc"];
+  const CEL_BASEK = STORAGE + "-cel-base";
+  function celNorm(st) {
+    const o = JSON.parse(JSON.stringify(st || {})); delete o.cel; delete o.savedAt; delete o.cfg;
+    o.days = o.days && typeof o.days === "object" ? o.days : {};
+    if (o.fecha) { const d = {}; for (const k of CEL_DAYK) if (k in o) { d[k] = o[k]; delete o[k]; } o.days[o.fecha] = d; }
+    delete o.fecha; return o;
+  }
+  function celBaseGuardar(h) {
+    const j = JSON.stringify({ h, st: celNorm(state) }); CEL.base = j;
+    try { if (DISK) DISK.set(CEL_BASEK, j); else localStorage.setItem(CEL_BASEK, j); } catch (e) {}
+  }
+  function celBase(h) {
+    if (!h) return null;
+    for (const j of [CEL.base, DISKDATA && DISKDATA[CEL_BASEK], (() => { try { return localStorage.getItem(CEL_BASEK); } catch (e) { return null; } })()]) {
+      if (!j) continue; try { const b = JSON.parse(j); if (b && b.h === h) return b.st; } catch (e) {} }
+    return null;
+  }
+  const celIg = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const celEsObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+  const celClave = (x) => (x && typeof x === "object" ? (x.key != null ? "k:" + x.key : x.id != null && x.nombre != null ? "id:" + x.id : JSON.stringify(x)) : JSON.stringify(x)) + "";
+  // B = como estaba cuando la PC lo mandó (undefined si no se sabe), Pc = la PC ahora, C = el celular
+  function celMez(B, Pc, C) {
+    if (C === undefined) return Pc;
+    if (Pc === undefined) return B !== undefined && celIg(C, B) ? undefined : C;
+    if (celIg(Pc, C)) return Pc;
+    if (B !== undefined) { if (celIg(C, B)) return Pc; if (celIg(Pc, B)) return C; }
+    if (celEsObj(Pc) && celEsObj(C)) {
+      const bo = celEsObj(B) ? B : undefined, r = {};
+      for (const k of new Set([...Object.keys(Pc), ...Object.keys(C)])) { const v = celMez(bo ? bo[k] : undefined, Pc[k], C[k]); if (v !== undefined) r[k] = v; }
+      return r;
+    }
+    if (Array.isArray(Pc) && Array.isArray(C)) {
+      const mapa = (L) => { const m = new Map(); for (const x of L || []) { const k = celClave(x); if (!m.has(k)) m.set(k, x); } return m; };
+      const mb = Array.isArray(B) ? mapa(B) : null, mp = mapa(Pc), mc = mapa(C), r = [];
+      for (const [k, p] of mp) {
+        if (mc.has(k)) { r.push(celMez(mb && mb.has(k) ? mb.get(k) : undefined, p, mc.get(k))); continue; }
+        if (mb && mb.has(k) && celIg(p, mb.get(k))) continue; // lo borraste en el celular
+        r.push(p);
+      }
+      for (const [k, c] of mc) { if (mp.has(k)) continue; if (mb && mb.has(k) && celIg(c, mb.get(k))) continue; r.push(c); } // nuevo en el celular
+      return r;
+    }
+    return Pc; // los dos cambiaron lo mismo: se queda lo de la PC
+  }
+  function celTodo(P, pisar) {
+    const B = celBase(P.base), cN = celNorm(P.state), pN = celNorm(state);
+    const m = celMez(B || undefined, pN, cN);
+    for (const fk of pisar) { const [f, id] = fk.split("|"), a = (cN.days || {})[f] || {}; m.days[f] = m.days[f] || {};
+      for (const k of CEL_K) { const src = a[k] || {}; if (!(id in src)) { if (m.days[f][k]) delete m.days[f][k][id]; continue; } m.days[f][k] = m.days[f][k] || {}; m.days[f][k][id] = JSON.parse(JSON.stringify(src[id])); } }
+    const f = state.fecha, o = m, d = (o.days || {})[f];
+    o.fecha = f; if (d) Object.assign(o, d);
+    if (!(state.days || {})[f]) delete o.days[f];
+    o.cel = JSON.parse(JSON.stringify(state.cel || {})); o.cfg = JSON.parse(JSON.stringify(state.cfg || {}));
+    return o;
+  }
   const CEL_K = ["pesos", "env", "serv", "servNeg", "porc", "pmeta", "smeta", "pt"];
   function celDia(st, f) { if (f === st.fecha) return st; return (st.days || {})[f] || null; }
-  function celDif(P) {
+  function celDif(P, B) {
     const out = [], fs = new Set([P.fecha, ...Object.keys(P.days || {})]);
     for (const f of fs) { const a = celDia(P, f); if (!a || !a.pesos) continue; const b = celDia(state, f) || {};
       for (const id of Object.keys(a.pesos)) { const v = a.pesos[id]; if (v == null || v === "") continue; const it = BYID[id]; if (!it) continue;
         const w = (b.pesos || {})[id], ea = JSON.stringify((a.env || {})[id] || []), eb = JSON.stringify((b.env || {})[id] || []);
         if (w == null || w === "") out.push({ f, id, it, v, nuevo: true });
-        else if (String(w) !== String(v) || ea !== eb) out.push({ f, id, it, v, w, choque: true }); } }
+        else if (String(w) !== String(v) || ea !== eb) { const bd = B && (B.days || {})[f]; const auto = !!bd && celIg((bd.pesos || {})[id], w) && celIg(((bd.env || {})[id]) || [], (b.env || {})[id] || []); out.push(auto ? { f, id, it, v, w, cambio: true } : { f, id, it, v, w, choque: true }); } } }
     return out.sort((x, y) => (x.f < y.f ? 1 : x.f > y.f ? -1 : 0));
   }
   function celUnir(P, L, pisar) {
@@ -8013,7 +8071,7 @@
       toast("✓ Datos de la PC recibidos", "o"); setTimeout(() => location.reload(), 500); return;
     }
     if (P.de !== "celular") { toast("Ese archivo salió de la PC: ábrelo en el celular", "w"); return; }
-    CEL.pkg = P; CEL.L = celDif(P.state); CEL.pisar = new Set(); celPintar();
+    CEL.pkg = P; CEL.L = celDif(P.state, celBase(P.base)); CEL.pisar = new Set(); celPintar();
   }
   function celHtml() {
     const C = state.cel || {}, P = CEL.pkg;
@@ -8022,19 +8080,19 @@
       return `<div class="cel-h"><b>📱 Celular ↔ PC</b><button type="button" class="ico" data-cel="x" aria-label="Cerrar">✕</button></div>
         <p class="cel-s">${C.recibido ? `Datos de la PC del <b>${esc(fx(new Date(C.pcT || C.recibido).toISOString().slice(0, 10)))}</b> · recibidos ${esc(haceTxt(C.recibido))}` : "Todavía no recibes los datos de la PC."}</p>
         ${cambios ? `<p class="cel-w">Tienes cambios que la PC aún no tiene. Mándalos cuando termines.</p>` : C.envio ? `<p class="cel-ok">✓ Lo último ya lo mandaste a la PC.</p>` : ""}
-        <div class="cel-b">${C.recibido ? `<button type="button" class="primary" data-cel="env">⬆ Mandar a la PC</button>` : ""}<label class="btn${C.recibido ? "" : " primary"}">⬇ Recibir de la PC<input type="file" data-cel="file" hidden></label></div>
-        <ol class="cel-p"><li>En la PC: «Celular» → «Pasar al celular» y manda el archivo a tu celular (WhatsApp, Drive o cable).</li><li>Aquí: «Recibir de la PC» y elige ese archivo.</li><li>Trabaja aquí sin internet. Al terminar: «Mandar a la PC» y en la PC «Recibir del celular».</li></ol>
+        <div class="cel-b"><button type="button" class="primary" data-cel="env">⬆ Pasar a la PC</button><label class="btn">⬇ Recibir de la PC<input type="file" data-cel="file" hidden></label></div>
+        <ol class="cel-p"><li>Todo lo que haces aquí se guarda en el celular al instante.</li><li>Al terminar: «Pasar a la PC», mándalo por WhatsApp/Drive y en la PC «Celular» → «Recibir del celular». Ahí se guarda <b>todo</b>: pesos, producción, pedidos, reservas, recetas, cierre…</li><li>Para traer lo nuevo de la PC: en la PC «Pasar al celular» y aquí «Recibir de la PC».</li></ol>
         <p class="cel-n">Leer FBH y los asistentes de requisición y tandas se hacen en la PC. Todo lo que la PC leyó de FBH viene en el archivo.</p>`;
     }
     const pasa = C.expT ? `Último paso al celular: ${esc(haceTxt(C.expT))}${celHuella(state) !== C.exp ? " · la PC cambió después" : ""}` : "Aún no pasaste datos al celular.";
     let rec = "";
     if (P) {
-      const L = CEL.L || [], nu = L.filter((x) => x.nuevo), ch = L.filter((x) => x.choque), igualPC = P.base && P.base === C.exp && celHuella(state) === C.exp;
-      const fila = (x) => `<tr class="${x.choque ? "ch" : ""}"><td>${esc(fcorta(x.f))}</td><td>${esc(x.it.nombre)}</td><td class="r">${x.choque ? `<s>${esc(String(x.w))}</s> → ` : ""}<b>${esc(String(x.v))}</b> ${esc(unitOf(x.it))}</td><td>${x.choque ? `<label><input type="checkbox" data-celp="${esc(x.f + "|" + x.id)}"${CEL.pisar.has(x.f + "|" + x.id) ? " checked" : ""}> usar el del celular</label>` : "nuevo"}</td></tr>`;
+      const L = CEL.L || [], nu = L.filter((x) => x.nuevo || x.cambio), ch = L.filter((x) => x.choque), conBase = !!celBase(P.base);
+      const fila = (x) => `<tr class="${x.choque ? "ch" : ""}"><td>${esc(fcorta(x.f))}</td><td>${esc(x.it.nombre)}</td><td class="r">${x.w != null ? `<s>${esc(String(x.w))}</s> → ` : ""}<b>${esc(String(x.v))}</b> ${esc(unitOf(x.it))}</td><td>${x.choque ? `<label><input type="checkbox" data-celp="${esc(x.f + "|" + x.id)}"${CEL.pisar.has(x.f + "|" + x.id) ? " checked" : ""}> usar el del celular</label>` : x.cambio ? "cambiado en el celular" : "nuevo"}</td></tr>`;
       rec = `<div class="cel-r"><b>Archivo del celular · ${esc(haceTxt(P.t))}</b>
-        ${igualPC ? `<p class="cel-ok">La PC no cambió desde que mandaste al celular: puedes usar <b>todo</b> lo del celular (pesos, producción, mermas, pedidos, todo).</p>` : `<p class="cel-w">La PC cambió desde que mandaste al celular. Lo seguro es <b>unir los pesos</b>: los nuevos se agregan y los tuyos no se tocan (salvo que marques «usar el del celular»).</p>`}
-        ${L.length ? `<p>${nu.length} peso${nu.length === 1 ? "" : "s"} nuevo${nu.length === 1 ? "" : "s"}${ch.length ? ` · ${ch.length} distinto${ch.length === 1 ? "" : "s"} a la PC` : ""}</p><div class="cel-t"><table class="fx-t"><tbody>${L.slice(0, 300).map(fila).join("")}</tbody></table></div>` : `<p>No hay pesos distintos a los de la PC.</p>`}
-        <div class="cel-b">${L.length ? `<button type="button" class="${igualPC ? "" : "primary"}" data-cel="unir">Unir pesos (${nu.length + CEL.pisar.size})</button>` : ""}<button type="button" class="${igualPC ? "primary" : ""}" data-cel="todo">Usar todo lo del celular</button><button type="button" data-cel="nada">Cancelar</button></div></div>`;
+        <p class="cel-ok">Se guarda <b>todo</b> lo que hiciste en el celular (pesos, envases, producción, pedidos, reservas, recetas, cierre…) sin borrar lo que hiciste en la PC.${conBase ? "" : " Si algo está distinto en los dos, se queda lo de la PC."}</p>
+        ${L.length ? `<p>${nu.length} peso${nu.length === 1 ? "" : "s"} del celular${ch.length ? ` · ${ch.length} distinto${ch.length === 1 ? "" : "s"} en los dos (marca si quieres el del celular)` : ""}</p><div class="cel-t"><table class="fx-t"><tbody>${L.slice(0, 300).map(fila).join("")}</tbody></table></div>` : `<p>No hay pesos distintos a los de la PC.</p>`}
+        <div class="cel-b"><button type="button" class="primary" data-cel="unirtodo">✓ Guardar todo lo del celular</button><button type="button" data-cel="nada">Cancelar</button></div></div>`;
     }
     return `<div class="cel-h"><b>📱 Celular ↔ PC</b><button type="button" class="ico" data-cel="x" aria-label="Cerrar">✕</button></div>
       <p class="cel-s">${pasa}</p>
@@ -8053,6 +8111,11 @@
     const b = e.target.closest("[data-cel]"); if (!b || b.tagName === "INPUT") return; const v = b.dataset.cel;
     if (v === "x" || v === "nada") { celCerrar(); return; }
     if (v === "env") { celEnviar(); return; }
+    if (v === "unirtodo" && CEL.pkg) {
+      let st; try { st = celTodo(CEL.pkg, CEL.pisar); } catch (x) { toast("No se pudo unir: " + x.message, "d"); return; }
+      try { localStorage.setItem(BAKKEY, JSON.stringify(state)); if (DISK) DISK.set(BAKKEY, JSON.stringify(state)); } catch (x) {}
+      try { localStorage.setItem(STORAGE, JSON.stringify(st)); if (DISK) DISK.set(STORAGE, JSON.stringify(st)); adopt(JSON.parse(JSON.stringify(st))); flush(); } catch (x) { toast("No se pudo guardar", "d"); return; }
+      toast("✓ Guardado todo lo del celular", "o"); setTimeout(() => location.reload(), 500); return; }
     if (v === "unir" && CEL.pkg) { const n = celUnir(CEL.pkg.state, CEL.L, CEL.pisar); save(); flush(); celCerrar(); render(); toast(`✓ ${n} peso${n === 1 ? "" : "s"} del celular agregado${n === 1 ? "" : "s"}`, "o"); return; }
     if (v === "todo" && CEL.pkg) { if (!confirm("Se reemplazan TODOS los datos de la PC por los del celular (se guarda una copia de los de la PC antes).\n\n¿Seguir?")) return;
       try { localStorage.setItem(BAKKEY, JSON.stringify(state)); if (DISK) DISK.set(BAKKEY, JSON.stringify(state)); } catch (x) {}
@@ -8063,7 +8126,6 @@
     if (t.dataset.cel === "file" && t.files && t.files[0]) { celRecibir(t.files[0]); t.value = ""; return; }
     if (t.dataset.celp) { if (t.checked) CEL.pisar.add(t.dataset.celp); else CEL.pisar.delete(t.dataset.celp); const b = document.querySelector('[data-cel="unir"]'); if (b) b.textContent = `Unir pesos (${(CEL.L || []).filter((x) => x.nuevo).length + CEL.pisar.size})`; } });
   // en el celular, sin datos todavía: abrir el paso de datos
-  if (MOVIL && !(state.cel && state.cel.recibido)) setTimeout(celPintar, 900);
   if (MOVIL && state.cel && state.cel.recibido && !state.cel.pc0) setTimeout(() => { state.cel.pc0 = celHuella(state); flush(); }, 1500);
   async function fbActualizar() {
     if (!(window.desktop && window.desktop.fbh)) { toast("Esto funciona en el programa de escritorio", "w"); return; }
