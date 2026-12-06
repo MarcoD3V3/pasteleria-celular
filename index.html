@@ -1948,6 +1948,57 @@
     .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .dha button.on { border-color: var(--accent); color: var(--accent); }
     @media (max-width: 700px) { .pd-f { grid-template-columns: 1fr; } .pd-pr { grid-template-columns: minmax(0, 1fr) auto; } .pd-pr .pd-pv { display: none; } }
+
+    /* ===================== CELULAR: proporciones y nada cortado ===================== */
+    @media (max-width: 640px) {
+      main { padding-left: 12px; padding-right: 12px; }
+      header .hw { padding-left: 12px !important; padding-right: 12px !important; }
+      #fgrp { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+      #fbig { flex: 1 1 auto; min-width: 0; overflow: hidden; display: flex; align-items: baseline; gap: 5px; }
+      #fbig #fdia, #fbig #ftxt { font-size: 1.06rem; white-space: nowrap; }
+      #fbig #ftxt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      #fbig .fchev { flex: none; align-self: center; }
+      .fnavb { flex: none; } #fhoy { flex: none; margin-left: auto; }
+      .hst, .bt .sub { max-width: none !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hrow .hact { gap: 0; padding: 3px; overflow: visible; }
+      .hrow .hact .ico { flex: 1 1 0; width: auto !important; min-width: 0; height: 36px; padding: 0; }
+      .hrow .hact .ico svg.i { width: 19px; height: 19px; }
+      .hrow .hact .tsw { width: 42px; margin: 0 3px; }
+      .hrow .hact .tsw::after { right: 5px; }
+      :root[data-theme="dark"] .hrow .hact .tsw i { transform: translateX(16px); }
+      /* rayo + herramientas en una sola fila */
+      .bar2 { flex-wrap: nowrap; gap: 8px; margin-top: 10px; padding-bottom: 10px; }
+      .bar2 .bar2-sp { display: none; }
+      .bar2 { align-items: stretch; }
+      .bar2 .tools { order: 1; flex: 1 1 auto; min-width: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .bar2 .tools .mini { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 4px 6px; }
+      .bar2 #btn-rapido { order: 2; flex: none; height: auto; min-height: 36px; width: 52px; padding: 0; justify-content: center; }
+      .bar2 { flex-wrap: wrap; row-gap: 8px; }
+      .bar2 .seg { order: 0; flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-start; }
+      .bar2 .seg button { flex: 1 1 auto; min-height: 34px; height: auto; padding: 4px 10px; font-size: .82rem; white-space: nowrap; }
+      /* textos un poco más chicos para que todo entre */
+      .view { font-size: .95rem; }
+      input, select, textarea { max-width: 100%; }
+      .view .seg { flex-wrap: wrap; max-width: 100%; }
+    }
+    @media (max-width: 899px) {
+      /* menú de abajo: 4 principales + «Más» (que abre el resto arriba) */
+      .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 2px; }
+      .tabs button { min-width: 0; }
+      .tabs button.nm-x { display: none; }
+      .tabs .nm-lab[data-c] { font-size: 0; } .tabs .nm-lab[data-c]::after { content: attr(data-c); font-size: .68rem; }
+      .tabs .nm-lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block; }
+      .tabs.nm-open { padding-top: 10px; border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.45); }
+      .tabs.nm-open button.nm-x { display: flex; order: -1; }
+      .tabs.nm-open button.nm-x .nm-lab { white-space: normal; line-height: 1.15; text-align: center; }
+      #nm-mas.on, .tabs.nm-open #nm-mas { background: rgba(255,255,255,.14); color: #fff; }
+      #nm-fondo { position: fixed; inset: 0; z-index: 39; background: rgba(0,0,0,.35); display: none; }
+      body.nm-abierto #nm-fondo { display: block; }
+      .tabs.nm-open button[data-tab="inicio"] { grid-column-start: 1; }
+      body.nm-abierto #tzb, body.nm-abierto #apk-bar { display: none !important; }
+    }
+    @media (min-width: 900px) { #nm-mas, #nm-fondo { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -11488,5 +11539,43 @@
     if (state.fecha !== hoy()) toast("Este inventario es de otra fecha (" + state.fecha.split("-").reverse().join("/") + ").", "w", { t: "Día nuevo", fn: newDay });
   }, 700);
   </script>
+<script>
+// celular: menú de abajo con 4 secciones + «Más»
+(function () {
+  var nav = document.querySelector("nav.tabs"); if (!nav) return;
+  var PRIN = ["inicio", "lista", "produccion", "tandas"];
+  var CORTO = { tandas: "Tandas", cuadre: "Cuadre" };
+  var mq = matchMedia("(max-width: 899px)");
+  var bs = [].slice.call(nav.querySelectorAll("button[data-tab]"));
+  bs.forEach(function (b) {
+    // la etiqueta en un span para poder recortarla con «…»
+    var t = [].slice.call(b.childNodes).filter(function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+    t.forEach(function (n) { var sp = document.createElement("span"); sp.className = "nm-lab"; sp.textContent = n.textContent.trim(); if (CORTO[b.dataset.tab]) sp.setAttribute("data-c", CORTO[b.dataset.tab]); b.replaceChild(sp, n); });
+    if (PRIN.indexOf(b.dataset.tab) < 0) b.classList.add("nm-x");
+  });
+  var ICO = '<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+  var mas = document.createElement("button");
+  mas.type = "button"; mas.id = "nm-mas"; mas.innerHTML = ICO + '<span class="nm-lab">Más</span>';
+  var det = nav.querySelector("details.kbd"); nav.insertBefore(mas, det || null);
+  var fondo = document.createElement("div"); fondo.id = "nm-fondo"; document.body.appendChild(fondo);
+  function cerrar() { nav.classList.remove("nm-open"); document.body.classList.remove("nm-abierto"); }
+  // «Más» se marca (y muestra el nombre) cuando estás en una sección de las de «Más»
+  function marcar() {
+    var on = nav.querySelector("button.nm-x.on");
+    mas.classList.toggle("on", !!on);
+    mas.innerHTML = on ? on.querySelector("svg").outerHTML + '<span class="nm-lab">' + (on.querySelector(".nm-lab").getAttribute("data-c") || on.querySelector(".nm-lab").textContent) + '</span>' : ICO + '<span class="nm-lab">Más</span>';
+  }
+  mas.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var ab = !nav.classList.contains("nm-open");
+    nav.classList.toggle("nm-open", ab); document.body.classList.toggle("nm-abierto", ab);
+  });
+  fondo.addEventListener("click", cerrar);
+  nav.addEventListener("click", function (e) { if (e.target.closest("button[data-tab]")) { cerrar(); setTimeout(marcar, 0); } });
+  new MutationObserver(marcar).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  mq.addEventListener && mq.addEventListener("change", cerrar);
+  marcar();
+})();
+</script>
 </body>
 </html>
