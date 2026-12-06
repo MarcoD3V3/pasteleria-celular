@@ -2080,6 +2080,41 @@
     #rtchip.err { background: #fbdada; color: #8a1c1c; }
     .rt-quien { font-size: .72rem; opacity: .8; margin-left: 4px; white-space: nowrap; }
     @media (max-width: 640px) { #rtchip { font-size: .72rem; padding: 2px 8px; } #rtm { padding: 2vh 6px; } #rtm .rt-qr svg { width: 150px; height: 150px; } }
+    /* ===== INICIO DE SESIÓN (solo nombre) y PASAR POR QR ===== */
+    #yom { position: fixed; inset: 0; z-index: 430; background: rgba(0,0,0,.55); display: flex; align-items: flex-start; justify-content: center; padding: 8vh 12px; overflow: auto; }
+    #yom[hidden] { display: none; }
+    #yom h2 { margin: 0 0 4px; }
+    #yom .yo-ch { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    #yom .yo-ch button { border-radius: 999px; padding: 8px 14px; }
+    #yom .yo-ap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 4px; }
+    #yom .yo-ap button { padding: 10px 6px; border-radius: 12px; }
+    #yom .yo-ap button.on, #yom .yo-ch button.on { background: var(--accent, #2b5c6e); color: #fff; border-color: transparent; }
+    #yom label.rt-f { display: block; margin: 8px 0; font-weight: 600; }
+    #yom label.rt-f input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: 1.1rem; padding: 11px 12px; border: 1px solid var(--line2); border-radius: 12px; background: var(--paper, #fff); color: var(--ink); }
+    #yom .rt-b { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    #yom .rt-b .primary { flex: 1; padding: 12px; font-size: 1.05rem; }
+    #yochip { font-size: .82rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; border: 0; background: var(--accent-soft); color: inherit; cursor: pointer; font-weight: 600; max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
+    .hst > #yochip::before { display: none; }
+    #qpm { position: fixed; inset: 0; z-index: 720; background: #fff; color: #111; display: flex; align-items: flex-start; justify-content: center; padding: 12px; overflow: auto; }
+    #qpm[hidden] { display: none; }
+    #qpm .qp-in { width: 100%; max-width: 560px; text-align: center; font: 16px/1.4 system-ui, sans-serif; }
+    #qpm .qp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; text-align: left; font-size: 1.1rem; }
+    #qpm .qp-qr svg { width: min(92vw, 64vh, 520px); height: auto; display: block; margin: 0 auto; }
+    #qpm .qp-n { font-weight: 700; font-size: 1.15rem; margin: 6px 0; }
+    #qpm .qp-v { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 14px; overflow: hidden; }
+    #qpm video { width: 100%; height: 100%; object-fit: cover; }
+    #qpm .qp-prog { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 10px 0; }
+    #qpm .qp-prog i { width: 18px; height: 18px; border-radius: 4px; background: #ddd; }
+    #qpm .qp-prog i.ok { background: #2e9e5b; }
+    #qpm .qp-b { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+    #qpm button { padding: 10px 14px; border-radius: 10px; border: 1px solid #bbb; background: #f3f3f3; font: 600 1rem system-ui, sans-serif; color: #111; cursor: pointer; }
+    #qpm button.primary { background: #2b5c6e; color: #fff; border-color: #2b5c6e; }
+    #qpm .qp-l { list-style: none; padding: 0; margin: 10px 0; text-align: left; max-height: 50vh; overflow: auto; border: 1px solid #ddd; border-radius: 10px; }
+    #qpm .qp-l li { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-bottom: 1px solid #eee; }
+    #qpm .qp-l li.ch { background: #fff6e0; }
+    #qpm .qp-l small { color: #666; }
+    #qpm .qp-w { background: #fff6e0; border-radius: 10px; padding: 8px 10px; text-align: left; }
+    @media (max-width: 640px) { #yochip { font-size: .72rem; padding: 2px 8px; max-width: 7.5em; } }
     #celscan { position: fixed; inset: 0; z-index: 700; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     #celscan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #celscan .cs-marco { position: relative; width: min(70vw, 280px); aspect-ratio: 1; border-radius: 22px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); border: 3px solid #6cc0d6; }
@@ -8223,7 +8258,7 @@
   // ===== EN VIVO CON EL EQUIPO (Firebase Realtime Database por REST, sin librerías) =====
   // Solo los pesajes del día (peso + envase de cada producto): quién pesó qué y a qué hora, al instante en la PC y en los celulares.
   // Lo tuyo se guarda primero en este aparato (como siempre); si no hay internet, se manda solo cuando vuelve.
-  const EV = { cfg: null, auth: null, es: null, fecha: null, rem: {}, ult: {}, est: "off", msg: "", vuelo: new Set(), ini: false, retry: 0, tRe: 0, tPub: 0 };
+  const EV = { porDe: {}, cfg: null, auth: null, es: null, fecha: null, rem: {}, ult: {}, est: "off", msg: "", vuelo: new Set(), ini: false, retry: 0, tRe: 0, tPub: 0 };
   const rtLS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("rt-" + k) || "null"); if (v === null) localStorage.removeItem("rt-" + k); else localStorage.setItem("rt-" + k, JSON.stringify(v)); } catch (e) { return null; } return null; };
   EV.cfg = rtLS("cfg");
   const rtDev = rtLS("dev") || (() => { const d = Math.random().toString(36).slice(2, 10); rtLS("dev", d); return d; })();
@@ -8279,7 +8314,9 @@
     es.onopen = () => { EV.retry = 0; };
     es.onerror = () => { if (EV.es !== es) return; if (es.readyState === 2) { rtCerrar(); rtEstado("sin"); rtReintentar(); } else rtEstado(navigator.onLine ? "con" : "sin"); };
   }
-  function rtPonerRem(id, v) { if (v == null || typeof v !== "object") { delete EV.rem[id]; return; } if (v.e && !Array.isArray(v.e)) v.e = Object.values(v.e); EV.rem[id] = v; }
+  // la casilla del peso en pantalla también se pone al día (si no la estás escribiendo)
+  function rtInp(id) { const v = state.pesos[id]; document.querySelectorAll(`[data-t="p:${id}"]`).forEach((i) => { if (document.activeElement !== i && "value" in i) i.value = v == null ? "" : String(v); }); }
+  function rtPonerRem(id, v) { if (v == null || typeof v !== "object") { delete EV.rem[id]; return; } if (v.e && !Array.isArray(v.e)) v.e = Object.values(v.e); EV.rem[id] = v; rtVisto(v.por, v.dev, v.ap); }
   function rtEv(ev, patch) {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
     const sg = String(m.path || "/").split("/").filter(Boolean), toc = new Set();
@@ -8308,7 +8345,7 @@
         const r = EV.rem[id] || null, l = rtLoc(id), b = EV.ult[id];
         // si en la nube no está (se borró el día o la base), NUNCA se borra aquí: se vuelve a mandar lo de este aparato
         if (!r) { if (!rtVacio(l)) { if (b && rtEq(l, b)) b.re = 1; else delete EV.ult[id]; } continue; }
-        if (rtEq(r, l)) { if (r) EV.ult[id] = Object.assign(rtVal(r), { t: r.t || 0, por: r.por, dev: r.dev }); continue; }
+        if (rtEq(r, l)) { if (r) EV.ult[id] = Object.assign(rtVal(r), { t: r.t || 0, por: r.por, ap: r.ap, dev: r.dev }); continue; }
         const lc = b ? !rtEq(l, b) : !rtVacio(l), rc = b ? !rtEq(r, b) : !!r && !rtVacio(r);
         if (!rc) continue;                                                  // cambió solo aquí: se manda
         if (lc && ((r && r.t) || 0) < (state.pt[id] || 0)) continue;        // lo de aquí es más nuevo: gana lo de aquí
@@ -8316,18 +8353,18 @@
         if (v.p != null) { state.pesos[id] = v.p; state.pt[id] = (r && r.t) || Date.now(); if (state.pft) state.pft[id] = (r && r.t) || Date.now(); }
         else { delete state.pesos[id]; delete state.pt[id]; if (state.pft) delete state.pft[id]; }
         if (v.e) state.env[id] = JSON.parse(JSON.stringify(v.e)); else delete state.env[id];
-        EV.ult[id] = Object.assign(v, { t: (r && r.t) || 0, por: r && r.por, dev: r && r.dev });
+        EV.ult[id] = Object.assign(v, { t: (r && r.t) || 0, por: r && r.por, ap: r && r.ap, dev: r && r.dev });
         ap.push({ id, r, antes });
       }
     } finally { META.lock = false; }
     rtLS("u-" + EV.fecha, EV.ult);
     if (!ap.length) return;
     flush();
-    for (const x of ap) { try { refreshItem(x.id); } catch (e) {} }
+    for (const x of ap) { try { refreshItem(x.id); rtInp(x.id); } catch (e) {} }
     try { updateStats(); } catch (e) {}
     const otros = ap.filter((x) => x.r && x.r.dev !== rtDev);
     if (prim || otros.length > 3) { if (otros.length) toast(`👥 Llegaron ${otros.length} pesaje${otros.length === 1 ? "" : "s"} del equipo`, "i"); }
-    else for (const x of otros) { const it = BYID[x.id], p = rtVal(x.r).p; toast(p != null ? `👥 ${x.r.por || "Alguien"} pesó ${it.nombre}: ${p} ${unitOf(it)}` : `👥 ${x.r.por || "Alguien"} quitó el peso de ${it.nombre}`, "i"); }
+    else for (const x of otros) { const it = BYID[x.id], p = rtVal(x.r).p; toast(p != null ? `👥 ${quien(x.r)} pesó ${it.nombre}: ${p} ${unitOf(it)}` : `👥 ${quien(x.r)} quitó el peso de ${it.nombre}`, "i"); }
     const o = $("rtm"); if (o && !o.hidden) rtPintar();
   }
   // lo que cambió aquí: se manda al equipo (solo lo que cambió)
@@ -8337,10 +8374,11 @@
     for (const id of ids) {
       if (EV.vuelo.has(id) || !BYID[id]) continue;
       const l = rtLoc(id), b = EV.ult[id];
-      if (b && b.re && rtEq(l, b)) { env[id] = { p: l.p, e: l.e, t: b.t || now, por: b.por || EV.cfg.nom || "Alguien", dev: b.dev || rtDev }; continue; } // se vuelve a subir tal cual (con quién y cuándo)
+      if (b && b.re && rtEq(l, b)) { env[id] = { p: l.p, e: l.e, t: b.t || now, por: b.por || YO.nom || "Alguien", ap: b.ap || YO.ap, dev: b.dev || rtDev }; continue; } // se vuelve a subir tal cual (con quién y cuándo)
       if (b ? rtEq(l, b) : rtVacio(l)) continue;
-      const r = EV.rem[id]; if (r && rtEq(r, l)) { EV.ult[id] = Object.assign(rtVal(r), { t: r.t || 0, por: r.por, dev: r.dev }); continue; }
-      env[id] = { p: l.p, e: l.e, t: l.p != null && state.pt[id] ? state.pt[id] : now, por: EV.cfg.nom || "Alguien", dev: rtDev };
+      const r = EV.rem[id]; if (r && rtEq(r, l)) { EV.ult[id] = Object.assign(rtVal(r), { t: r.t || 0, por: r.por, ap: r.ap, dev: r.dev }); continue; }
+      const pd = EV.porDe[id] && rtEq(EV.porDe[id], l) ? EV.porDe[id] : null; // llegó por QR: se manda con quien lo pesó de verdad
+      env[id] = pd ? { p: l.p, e: l.e, t: pd.t || now, por: pd.por || "Alguien", ap: pd.ap || "", dev: pd.dev || rtDev } : { p: l.p, e: l.e, t: l.p != null && state.pt[id] ? state.pt[id] : now, por: YO.nom || "Alguien", ap: YO.ap, dev: rtDev };
     }
     const ks = Object.keys(env); if (!ks.length) return;
     ks.forEach((k) => EV.vuelo.add(k));
@@ -8349,7 +8387,7 @@
       const res = await fetch(rtUrl() + ".json?auth=" + encodeURIComponent(tok), { method: "PATCH", body: JSON.stringify(env) });
       if (res.status === 401) { EV.auth = null; rtLS("auth", null); throw new Error("401"); }
       if (!res.ok) throw new Error("HTTP " + res.status);
-      for (const k of ks) EV.ult[k] = { p: env[k].p, e: env[k].e, t: env[k].t, por: env[k].por, dev: env[k].dev };
+      for (const k of ks) EV.ult[k] = { p: env[k].p, e: env[k].e, t: env[k].t, por: env[k].por, ap: env[k].ap, dev: env[k].dev };
       rtLS("u-" + EV.fecha, EV.ult);
     } catch (e) {
       rtEstado(navigator.onLine ? "con" : "sin");
@@ -8367,7 +8405,7 @@
     NUBE.va = true;
     try {
       const d = await celB64(txt), tok = await rtToken(), t = Date.now(), b = `${rtBase()}/salas/${EV.cfg.s}`;
-      const info = { t, nom: EV.cfg.nom || "", plat: MOVIL ? "celular" : "PC", kb: Math.round(d.length / 1024), n: Object.keys(state.days || {}).length };
+      const info = { t, nom: YO.nom || "", ap: YO.ap || "", plat: MOVIL ? "celular" : "PC", kb: Math.round(d.length / 1024), n: Object.keys(state.days || {}).length };
       let r = await fetch(`${b}/respaldos/${rtDev}.json?auth=${encodeURIComponent(tok)}`, { method: "PUT", body: JSON.stringify({ t, d }) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       r = await fetch(`${b}/respaldos_info/${rtDev}.json?auth=${encodeURIComponent(tok)}`, { method: "PUT", body: JSON.stringify(info) });
@@ -8416,20 +8454,215 @@
     return { k: p[0], h: p[1], s: p[2] };
   }
   function rtGuardarCfg(c) { EV.cfg = c; rtLS("cfg", c); }
+  // ===== INICIO DE SESIÓN: solo tu nombre (y qué aparato es). Queda guardado aquí; funciona con o sin internet =====
+  const RT_DEF = { k: "AIzaSyB_x0tLGGf-1l5IptJtoYCDE3wLOWEv9GY", h: "pasteleria-inv-default-rtdb.firebaseio.com" };
+  const YO = rtLS("yo") || {};
+  if (!YO.nom && EV.cfg && EV.cfg.nom) YO.nom = EV.cfg.nom;
+  if (!YO.ap) YO.ap = MOVIL ? "celular" : "PC";
+  const VISTOS = rtLS("vistos") || {}; // nombre → { aparato: tipo }: para saber si un nombre se usa en más de un aparato
+  function rtVisto(por, dev, ap) { if (!por || !dev) return; const o = (VISTOS[por] = VISTOS[por] || {}); if (o[dev] !== (ap || "")) { o[dev] = ap || ""; rtLS("vistos", VISTOS); } }
+  // si la persona usa un solo aparato: solo su nombre. Si usa varios: «Ana · celular»
+  function quien(x) { const por = (x && x.por) || "Alguien", D = VISTOS[por]; return D && Object.keys(D).length > 1 ? `${por} · ${(x && x.ap) || D[x && x.dev] || "?"}` : por; }
+  if (YO.nom) rtVisto(YO.nom, rtDev, YO.ap);
+  function yoChip() { const c = $("yochip"); if (!c) return; c.hidden = !YO.nom; c.textContent = "👤 " + (YO.nom || ""); c.title = "Eres " + (YO.nom || "") + " (" + YO.ap + "). Toca para cambiar de persona"; }
+  function yoPintar() {
+    let o = $("yom"); if (!o) { o = document.createElement("div"); o.id = "yom"; o.innerHTML = `<div class="cel-in"></div>`; document.body.appendChild(o); }
+    o.hidden = false;
+    const noms = [...new Set([...(rtLS("nombres") || []), ...Object.keys(VISTOS)])].filter(Boolean).slice(0, 12);
+    const AP = [["PC", "🖥 PC"], ["laptop", "💻 Laptop"], ["celular", "📱 Celular"]];
+    o.querySelector(".cel-in").innerHTML = `<h2>👋 ¿Quién eres?</h2><p style="margin:0 0 6px">Solo tu nombre. Queda guardado en este aparato y funciona con o sin internet.</p>
+      ${noms.length ? `<div class="yo-ch">${noms.map((n) => `<button type="button" data-yon="${esc(n)}" class="${n === YO.nom ? "on" : ""}">${esc(n)}</button>`).join("")}</div>` : ""}
+      <label class="rt-f">Tu nombre<input data-yof="nom" value="${esc(YO.nom || "")}" placeholder="Ej.: Ana" maxlength="20" autocomplete="off"></label>
+      <div style="font-weight:600;margin-top:10px">Este aparato es:</div>
+      <div class="yo-ap">${AP.map(([k, t]) => `<button type="button" data-yoap="${k}" class="${YO.ap === k ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div class="rt-b"><button type="button" class="primary" data-yo="ok">Entrar</button>${YO.nom ? `<button type="button" data-yo="x">Cancelar</button>` : ""}</div>`;
+    setTimeout(() => { const i = o.querySelector('[data-yof="nom"]'); if (i && !YO.nom) i.focus(); }, 60);
+  }
+  function yoEntrar() {
+    const o = $("yom"), i = o && o.querySelector('[data-yof="nom"]'), n = i ? i.value.trim().replace(/\s+/g, " ") : "";
+    if (!n) { toast("Pon tu nombre", "w"); if (i) i.focus(); return; }
+    const sel = o.querySelector(".yo-ap .on"); YO.nom = n.slice(0, 20); YO.ap = sel ? sel.dataset.yoap : YO.ap;
+    rtLS("yo", YO); rtLS("nombres", [YO.nom, ...(rtLS("nombres") || []).filter((x) => x !== YO.nom)].slice(0, 12)); rtVisto(YO.nom, rtDev, YO.ap);
+    o.hidden = true; yoChip(); toast(`✓ Hola, ${YO.nom}`, "o");
+    if (EV.cfg && EV.cfg.on && !EV.es) rtConectar();
+    const r = $("rtm"); if (r && !r.hidden) rtPintar();
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#yochip")) { yoPintar(); return; }
+    const o = $("yom");
+    const b = e.target.closest("[data-yo],[data-yon],[data-yoap]"); if (!b) return;
+    if (b.dataset.yon != null) { const i = o.querySelector('[data-yof="nom"]'); i.value = b.dataset.yon; o.querySelectorAll("[data-yon]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+    if (b.dataset.yoap) { o.querySelectorAll("[data-yoap]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+    const v = b.dataset.yo;
+    if (v === "abrir") { yoPintar(); return; }
+    if (v === "x") { o.hidden = true; return; }
+    if (v === "ok") { yoEntrar(); return; }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.dataset && e.target.dataset.yof === "nom") { e.preventDefault(); yoEntrar(); } });
+  // adivinar si la PC es laptop (tiene batería que se descarga)
+  if (!MOVIL && !rtLS("yo")) try { navigator.getBattery && navigator.getBattery().then((b) => { if (!(b.charging && b.level === 1 && b.chargingTime === 0) && !rtLS("yo")) { YO.ap = "laptop"; const o = $("yom"); if (o && !o.hidden) o.querySelectorAll("[data-yoap]").forEach((x) => x.classList.toggle("on", x.dataset.yoap === "laptop")); } }); } catch (e) {}
+  try { const r0 = $("estado"); if (r0 && !$("yochip")) r0.insertAdjacentHTML("afterend", `<button type="button" id="yochip" hidden></button>`); yoChip(); } catch (e) {}
+  if (!YO.nom) setTimeout(() => { if (!YO.nom) yoPintar(); }, 700);
+
+  // ===== LECTOR DE QR: el del celular (BarcodeDetector) o, en la PC, jsQR (viene con la app, no usa internet) =====
+  let QRDET = null;
+  async function qrLector() {
+    if (QRDET) return QRDET;
+    try { if ("BarcodeDetector" in window) { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes("qr_code")) { const d = new BarcodeDetector({ formats: ["qr_code"] }); return (QRDET = async (v) => (await d.detect(v)).map((x) => x.rawValue)); } } } catch (e) {}
+    if (!window.jsQR) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "jsQR.js"; sc.onload = res; sc.onerror = () => rej(new Error("falta el lector de QR")); document.head.appendChild(sc); });
+    const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+    return (QRDET = async (v) => {
+      const w = v.videoWidth, h = v.videoHeight; if (!w) return [];
+      const k = Math.min(1, 960 / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      x.drawImage(v, 0, 0, c.width, c.height); const im = x.getImageData(0, 0, c.width, c.height);
+      const r = window.jsQR(im.data, c.width, c.height, { inversionAttempts: "dontInvert" }); return r && r.data ? [r.data] : [];
+    });
+  }
+  async function qrCamara(v) {
+    const S = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    v.srcObject = S; try { await v.play(); } catch (e) {} return S;
+  }
+
+  // ===== PASAR PESAJES POR QR (sin internet ni Wi-Fi): cuadros QR que cambian solos; el otro aparato los lee con la cámara =====
+  const QP = { fr: [], svg: [], i: 0, tm: 0, lento: false, S: null, scanT: 0, rx: null, P: null, L: null, modo: "" };
+  function qpSeccion(sinBorde) {
+    return `<div class="rt-sec"${sinBorde ? "" : ` style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"`}><b>📴 Sin internet: pasar pesajes por QR</b>
+      <p style="margin:6px 0">Un aparato muestra los QR y el otro los lee con la cámara (PC, laptop o celular, en cualquier dirección).</p>
+      <div class="rt-b cel-b"><button type="button" data-qp="enviar">📤 Mostrar mis pesajes</button><button type="button" data-qp="recibir">📥 Recibir por QR</button></div></div>`;
+  }
+  function qpUI(h) { let o = $("qpm"); if (!o) { o = document.createElement("div"); o.id = "qpm"; document.body.appendChild(o); } o.hidden = false; o.innerHTML = `<div class="qp-in">${h}</div>`; return o; }
+  function qpCerrar() { clearInterval(QP.tm); clearInterval(QP.scanT); QP.tm = QP.scanT = 0; if (QP.S) { try { QP.S.getTracks().forEach((t) => t.stop()); } catch (e) {} QP.S = null; } if (QP.wl) { try { QP.wl.release(); } catch (e) {} QP.wl = null; } const o = $("qpm"); if (o) { o.hidden = true; o.innerHTML = ""; } QP.modo = ""; }
+  // quién pesó cada cosa (si vino del equipo o por QR, se respeta)
+  function qpQuienDe(id, l) {
+    const r = EV.rem[id]; if (r && rtEq(r, l) && r.por) return { por: r.por, ap: r.ap || "", dev: r.dev || "" };
+    const p = EV.porDe[id]; if (p && rtEq(p, l)) return { por: p.por, ap: p.ap || "", dev: p.dev || "" };
+    return { por: YO.nom || "Alguien", ap: YO.ap || "", dev: rtDev };
+  }
+  async function qpEnviar() {
+    const it = {}; let n = 0;
+    for (const id of new Set([...Object.keys(state.pesos || {}), ...Object.keys(state.env || {})])) {
+      if (!BYID[id]) continue; const l = rtLoc(id); if (l.p == null) continue;
+      const w = qpQuienDe(id, l); it[id] = [l.p, l.e, state.pt[id] || 0, w.por, w.ap, w.dev]; n++;
+    }
+    if (!n) { toast("Hoy todavía no hay pesajes para pasar", "w"); return; }
+    const d = await celB64(JSON.stringify({ a: "pq", v: 1, f: state.fecha, de: YO.nom || "", ap: YO.ap || "", dev: rtDev, it }));
+    const id = Math.random().toString(36).slice(2, 6), T = 120, N = Math.ceil(d.length / T);
+    QP.fr = []; for (let k = 0; k < N; k++) QP.fr.push(`PQ1|${k + 1}/${N}|${id}|${d.slice(k * T, (k + 1) * T)}`);
+    QP.svg = QP.fr.map((t) => QRG.svg(t)); QP.i = 0; QP.modo = "enviar";
+    qpUI(`<div class="qp-top"><b>📤 ${n} pesaje${n === 1 ? "" : "s"} de hoy (${esc(fcorta(state.fecha))})</b><button type="button" data-qp="x">✕</button></div>
+      <div class="qp-qr"></div><div class="qp-n"></div>
+      <p>En el otro aparato: <b>👥 → 📥 Recibir por QR</b> y apunta la cámara aquí. Los cuadros cambian solos: espera hasta que allá diga <b>«Listo»</b>.</p>
+      <div class="qp-b"><button type="button" data-qp="lento">🐢 Más lento</button><button type="button" class="primary" data-qp="x">Terminar</button></div>`);
+    try { if (navigator.wakeLock) QP.wl = await navigator.wakeLock.request("screen"); } catch (e) {}
+    qpTic(); qpRitmo();
+  }
+  function qpTic() { const o = $("qpm"); if (!o || QP.modo !== "enviar") return; o.querySelector(".qp-qr").innerHTML = QP.svg[QP.i]; o.querySelector(".qp-n").textContent = `Cuadro ${QP.i + 1} de ${QP.svg.length}`; QP.i = (QP.i + 1) % QP.svg.length; }
+  function qpRitmo() { clearInterval(QP.tm); if (QP.svg.length > 1) QP.tm = setInterval(qpTic, QP.lento ? 1100 : 550); }
+  async function qpRecibir() {
+    QP.modo = "recibir"; QP.rx = null;
+    const o = qpUI(`<div class="qp-top"><b>📥 Recibir pesajes por QR</b><button type="button" data-qp="x">✕</button></div>
+      <div class="qp-v"><video playsinline muted autoplay></video></div><div class="qp-prog"></div>
+      <p class="qp-m">Apunta la cámara al QR del otro aparato (ahí: «📤 Mostrar mis pesajes»).</p>
+      <div class="qp-b"><button type="button" data-qp="x">Cancelar</button></div>`);
+    let det; try { det = await qrLector(); } catch (e) { qpUI(`<h3>📷 No se pudo preparar el lector de QR</h3><p>${esc(e.message)}</p><div class="qp-b"><button type="button" class="primary" data-qp="x">Cerrar</button></div>`); return; }
+    const v = o.querySelector("video");
+    try { QP.S = await qrCamara(v); } catch (e) { qpUI(`<h3>🚫 No se pudo abrir la cámara</h3><p>Dale permiso de cámara a la app (o revisa que la laptop tenga cámara) y prueba otra vez.</p><div class="qp-b"><button type="button" class="primary" data-qp="x">Cerrar</button></div>`); return; }
+    let ocupado = false;
+    QP.scanT = setInterval(async () => {
+      if (ocupado || QP.modo !== "recibir") return; ocupado = true;
+      try {
+        for (const t of await det(v)) {
+          const m = /^PQ1\|(\d+)\/(\d+)\|(\w+)\|([\w-]*)$/.exec(t);
+          if (!m) { const mm = o.querySelector(".qp-m"); if (mm) mm.textContent = /eq=/.test(t) ? "Ese es el QR del equipo, no el de pesajes." : "Ese QR no es de pesajes de la app."; continue; }
+          const N = +m[2]; if (!QP.rx || QP.rx.id !== m[3]) QP.rx = { id: m[3], n: N, p: {} };
+          QP.rx.p[m[1]] = m[4];
+          const k = Object.keys(QP.rx.p).length, pr = o.querySelector(".qp-prog"), mm = o.querySelector(".qp-m");
+          if (pr) pr.innerHTML = Array.from({ length: N }, (_, i) => `<i class="${QP.rx.p[i + 1] != null ? "ok" : ""}"></i>`).join("");
+          if (mm) mm.textContent = `Leyendo… ${k} de ${N}. Mantén la cámara quieta.`;
+          if (k === N) { clearInterval(QP.scanT); QP.scanT = 0; if (QP.S) { QP.S.getTracks().forEach((x) => x.stop()); QP.S = null; } await qpLlego(Array.from({ length: N }, (_, i) => QP.rx.p[i + 1]).join("")); break; }
+        }
+      } catch (e) {}
+      ocupado = false;
+    }, 140);
+  }
+  async function qpLlego(d) {
+    let P; try { P = JSON.parse(await celDe64(d)); } catch (e) { qpUI(`<h3>⚠ Se leyó mal</h3><p>Prueba otra vez (con el otro aparato en «🐢 Más lento»).</p><div class="qp-b"><button type="button" class="primary" data-qp="recibir">Probar otra vez</button><button type="button" data-qp="x">Cerrar</button></div>`); return; }
+    if (!P || P.a !== "pq" || !P.it) { qpUI(`<h3>Eso no son pesajes de la app</h3><div class="qp-b"><button type="button" class="primary" data-qp="x">Cerrar</button></div>`); return; }
+    const de = quien({ por: P.de, ap: P.ap, dev: P.dev });
+    if (P.f !== state.fecha) { qpUI(`<h3>📅 Son pesajes de otro día</h3><p>Lo que llegó de <b>${esc(de)}</b> es del <b>${esc(fcorta(P.f))}</b>, y aquí estás en el <b>${esc(fcorta(state.fecha))}</b>.</p><p>Cambia aquí a ese día y vuelve a recibir.</p><div class="qp-b"><button type="button" class="primary" data-qp="x">Entendido</button></div>`); return; }
+    rtVisto(P.de, P.dev, P.ap);
+    const L = []; let igual = 0;
+    for (const [id, x] of Object.entries(P.it)) {
+      if (!BYID[id]) continue; rtVisto(x[3], x[5], x[4]);
+      const r = { p: x[0], e: x[1], t: x[2] || 0, por: x[3], ap: x[4], dev: x[5] }, l = rtLoc(id);
+      if (rtEq(r, l)) { igual++; continue; }
+      const choque = l.p != null, nuevo = !choque || (r.t || 0) > (state.pt[id] || 0);
+      L.push({ id, r, l, choque, marcar: !choque || nuevo });
+    }
+    QP.P = P; QP.L = L;
+    if (!L.length) { qpUI(`<h3>✅ Ya tenías todo igual</h3><p>Los ${igual} pesaje${igual === 1 ? "" : "s"} de <b>${esc(de)}</b> ya estaban aquí: no se pone nada encima.</p><div class="qp-b"><button type="button" class="primary" data-qp="x">Listo</button></div>`); return; }
+    const nc = L.filter((x) => x.choque).length;
+    const fila = (x, i) => { const it = BYID[x.id], u = esc(unitOf(it)); return `<li class="${x.choque ? "ch" : ""}"><input type="checkbox" data-qpc="${i}" ${x.marcar ? "checked" : ""}><span><b>${esc(it.nombre)}</b><br>${x.choque ? `<small>aquí <s>${esc(x.l.p)}</s> →</small> ` : ""}<b>${esc(x.r.p)} ${u}</b> <small>· ${esc(quien(x.r))}${x.r.t ? " " + hhmm(x.r.t) : ""}</small></span></li>`; };
+    qpUI(`<div class="qp-top"><b>📥 Llegó de ${esc(de)}</b><button type="button" data-qp="x">✕</button></div>
+      <p style="text-align:left">${L.length - nc} nuevo${L.length - nc === 1 ? "" : "s"}${nc ? ` · <b>${nc} distinto${nc === 1 ? "" : "s"}</b> a lo que ya tenías` : ""}${igual ? ` · ${igual} ya iguales` : ""}.</p>
+      ${nc ? `<p class="qp-w">⚠ Los de fondo amarillo ya tenían otro peso aquí. Solo vienen marcados si lo que llega es más nuevo: revisa antes de guardar.</p>` : ""}
+      <ul class="qp-l">${L.map(fila).join("")}</ul>
+      <div class="qp-b"><button type="button" class="primary" data-qp="guardar">✓ Guardar los marcados</button><button type="button" data-qp="x">Cancelar</button></div>`);
+  }
+  function qpGuardar() {
+    const L = QP.L || []; let n = 0;
+    try { const cur = JSON.stringify(state); localStorage.setItem(BAKKEY, cur); if (DISK) DISK.set(BAKKEY, cur); } catch (e) {}
+    META.lock = true;
+    try {
+      L.forEach((x, i) => {
+        const c = document.querySelector(`#qpm [data-qpc="${i}"]`); if (!c || !c.checked) return;
+        const v = rtVal(x.r), t = x.r.t || Date.now();
+        state.pesos[x.id] = v.p; state.pt[x.id] = t; if (state.pft) state.pft[x.id] = t;
+        if (v.e) state.env[x.id] = JSON.parse(JSON.stringify(v.e)); else delete state.env[x.id];
+        EV.porDe[x.id] = Object.assign({}, v, { t, por: x.r.por, ap: x.r.ap, dev: x.r.dev }); n++;
+      });
+    } finally { META.lock = false; }
+    flush();
+    for (const x of L) { try { refreshItem(x.id); rtInp(x.id); } catch (e) {} }
+    try { updateStats(); } catch (e) {}
+    qpCerrar(); toast(n ? `✓ Guardado${n === 1 ? "" : "s"} ${n} pesaje${n === 1 ? "" : "s"} que llegaron por QR` : "No se guardó nada", n ? "o" : "i");
+  }
+  // unirse al equipo leyendo su QR desde la app
+  async function rtEscanearEquipo() {
+    QP.modo = "equipo";
+    const o = qpUI(`<div class="qp-top"><b>📷 QR del equipo</b><button type="button" data-qp="x">✕</button></div><div class="qp-v"><video playsinline muted autoplay></video></div><p class="qp-m">Apunta al QR de «Invitar a tu compañera» (en la PC: 👥).</p>`);
+    let det; try { det = await qrLector(); QP.S = await qrCamara(o.querySelector("video")); } catch (e) { qpUI(`<h3>🚫 No se pudo abrir la cámara</h3><p>Pega el código en su lugar.</p><div class="qp-b"><button type="button" class="primary" data-qp="x">Cerrar</button></div>`); return; }
+    const v = o.querySelector("video"); let ocupado = false;
+    QP.scanT = setInterval(async () => { if (ocupado) return; ocupado = true;
+      try { for (const t of await det(v)) { const c = rtLeerCodigo(t); if (c) { qpCerrar(); rtUnir(c, "✓ Te uniste al equipo"); break; } const mm = o.querySelector(".qp-m"); if (mm) mm.textContent = "Ese no es el QR del equipo."; } } catch (e) {}
+      ocupado = false; }, 200);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-qp],[data-rt='escanear']"); if (!b) return;
+    if (b.dataset.rt === "escanear") { rtEscanearEquipo(); return; }
+    const v = b.dataset.qp;
+    if (v === "x") { qpCerrar(); return; }
+    if (v === "enviar") { qpCerrar(); qpEnviar(); return; }
+    if (v === "recibir") { qpCerrar(); qpRecibir(); return; }
+    if (v === "lento") { QP.lento = !QP.lento; b.textContent = QP.lento ? "🐇 Más rápido" : "🐢 Más lento"; qpRitmo(); return; }
+    if (v === "guardar") { qpGuardar(); return; }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("qpm") && !$("qpm").hidden) qpCerrar(); });
+
   function rtUnir(c, msg) {
     const ant = EV.cfg || {};
     if (ant.k !== c.k) { EV.auth = null; rtLS("auth", null); }
-    rtGuardarCfg({ k: c.k, h: c.h, s: c.s, nom: ant.nom || "", on: true });
+    rtGuardarCfg({ k: c.k, h: c.h, s: c.s, on: true });
     if (msg) toast(msg, "o");
-    if (!EV.cfg.nom) rtPintar(true); else rtConectar();
+    rtConectar(); if (!YO.nom) yoPintar(); else { const o = $("rtm"); if (o && !o.hidden) rtPintar(); }
   }
   // al abrir la app desde el QR / enlace de invitación
   try { const m = location.hash.match(/[#&]eq=([^&]+)/); if (m) { const c = rtLeerCodigo(m[1]); history.replaceState(null, "", location.pathname + location.search); if (c) setTimeout(() => rtUnir(c, "✓ Te uniste al equipo: los pesajes se ven en vivo"), 900); } } catch (e) {}
   function rtBoton() {
     const C = EV.cfg;
     return `<div class="rt-sec" style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>👥 En vivo con tu equipo</b>
-      <p style="margin:6px 0">${C && C.on ? `Conectado como <b>${esc(C.nom || "—")}</b>: lo que pesas lo ve tu compañera al instante (y tú lo de ella).` : "Que tu compañera vea al instante lo que ya pesaste (y tú lo de ella), sin pasar nada a mano."}</p>
-      <div class="cel-b"><button type="button" class="${C && C.on ? "" : "primary"}" data-rt="abrir">👥 ${C && C.on ? "Ver pesajes en vivo" : "Activar en vivo"}</button></div></div>`;
+      <p style="margin:6px 0">${C && C.on ? `Conectado como <b>${esc(YO.nom || "—")}</b>: lo que pesas lo ve tu compañera al instante (y tú lo de ella).` : "Que tu compañera vea al instante lo que ya pesaste (y tú lo de ella), sin pasar nada a mano."}</p>
+      <div class="cel-b"><button type="button" class="${C && C.on ? "" : "primary"}" data-rt="abrir">👥 ${C && C.on ? "Ver pesajes en vivo" : "Activar en vivo"}</button></div></div>` + qpSeccion();
   }
   function rtPintar(pedirNombre) {
     let o = $("rtm"); if (!o) { o = document.createElement("div"); o.id = "rtm"; o.innerHTML = `<div class="cel-in"></div>`; document.body.appendChild(o); }
@@ -8438,29 +8671,30 @@
     const H = `<div class="cel-h"><b>👥 Pesajes en vivo</b><button type="button" class="ico" data-rt="x" aria-label="Cerrar">✕</button></div>`;
     if (!C) {
       In.innerHTML = H + `<p>Así tu compañera ve al instante lo que ya pesaste (y tú lo de ella). Solo se comparten los <b>pesajes del día</b> (peso y envase), con <b>quién</b> pesó y <b>a qué hora</b>.</p>
-        <div class="rt-sec"><b>¿Te invitaron?</b><p style="margin:4px 0">Escanea el QR de la PC con la cámara del celular, o pega aquí el código:</p>
-          <textarea data-rtf="cod" rows="2" placeholder="Pega el enlace o código del equipo"></textarea>
-          <div class="rt-b"><button type="button" class="primary" data-rt="unir">Unirme</button></div></div>
-        <div class="rt-sec"><b>Crear el equipo</b> <small>(una sola vez, en la PC)</small><p style="margin:4px 0">Copia de tu proyecto de Firebase (Configuración del proyecto → Tus apps → Web):</p>
-          <label class="rt-f">apiKey<input data-rtf="k" placeholder="AIza…" autocomplete="off" spellcheck="false"></label>
-          <label class="rt-f">databaseURL<input data-rtf="h" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false"></label>
-          <div class="rt-b"><button type="button" class="primary" data-rt="crear">Crear equipo</button></div></div>`;
+        <div class="rt-sec"><b>¿Te invitaron?</b><p style="margin:4px 0">Escanea el QR del equipo (en la PC: 👥), o pega aquí el código:</p>
+          <div class="rt-b"><button type="button" class="primary" data-rt="escanear">📷 Escanear QR del equipo</button></div>
+          <textarea data-rtf="cod" rows="2" placeholder="Pega el enlace o código del equipo" style="margin-top:8px"></textarea>
+          <div class="rt-b"><button type="button" data-rt="unir">Unirme con el código</button></div></div>
+        <div class="rt-sec"><b>Crear el equipo</b> <small>(una sola vez, en la PC)</small><p style="margin:4px 0">Ya está puesto tu proyecto de Firebase «pasteleria-inv». Solo toca «Crear equipo».</p>
+          <label class="rt-f">apiKey<input data-rtf="k" value="${RT_DEF.k}" autocomplete="off" spellcheck="false"></label>
+          <label class="rt-f">databaseURL<input data-rtf="h" value="https://${RT_DEF.h}" autocomplete="off" spellcheck="false"></label>
+          <div class="rt-b"><button type="button" class="primary" data-rt="crear">Crear equipo</button></div></div>` + qpSeccion(true);
       return;
     }
-    const est = { vivo: "🟢 En vivo: todo al día", con: "🟡 Conectando…", sin: "⚪ Sin internet: lo tuyo se guarda aquí y se manda solo cuando vuelva", err: "🔴 " + esc(EV.msg || "Error"), off: "⏸ Apagado" }[C.on ? (EV.est === "off" && !C.nom ? "nom" : EV.est) : "off"] || "✍ Falta tu nombre para empezar";
+    const est = { vivo: "🟢 En vivo: todo al día", con: "🟡 Conectando…", sin: "⚪ Sin internet: lo tuyo se guarda aquí y se manda solo cuando vuelva", err: "🔴 " + esc(EV.msg || "Error"), off: "⏸ Apagado" }[C.on ? (EV.est === "off" && !YO.nom ? "nom" : EV.est) : "off"] || "✍ Falta tu nombre para empezar";
     const L = Object.entries(EV.rem).filter(([id, r]) => BYID[id] && rtVal(r).p != null).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
-    const fila = ([id, r]) => { const it = BYID[id]; return `<li class="${r.dev === rtDev ? "yo" : ""}"><small>${r.t ? hhmm(r.t) : ""}</small><span>${esc(it.nombre)} <small>· ${esc(rtVal(r).p)} ${esc(unitOf(it))}</small></span><b>${esc(r.dev === rtDev ? "tú" : r.por || "—")}</b></li>`; };
+    const fila = ([id, r]) => { const it = BYID[id]; return `<li class="${r.dev === rtDev ? "yo" : ""}"><small>${r.t ? hhmm(r.t) : ""}</small><span>${esc(it.nombre)} <small>· ${esc(rtVal(r).p)} ${esc(unitOf(it))}</small></span><b>${esc(quien(r))}</b></li>`; };
     In.innerHTML = H + `<p style="margin:4px 0">${est}</p>
-      <label class="rt-f">Tu nombre (así te ve tu compañera)<input data-rtf="nom" value="${esc(C.nom || "")}" placeholder="Ej.: Ana" maxlength="20"></label>
-      ${pedirNombre ? `<p class="cel-w">Pon tu nombre y toca «Guardar» para empezar.</p>` : ""}
-      <div class="rt-b"><button type="button" class="primary" data-rt="nom">Guardar</button>${C.on ? `<button type="button" data-rt="off">⏸ Apagar en este aparato</button>` : `<button type="button" data-rt="on">▶ Encender</button>`}</div>
+      <p style="margin:8px 0">👤 Eres <b>${esc(YO.nom || "—")}</b> · ${esc(YO.ap || "")} <button type="button" class="mini" data-yo="abrir">Cambiar</button></p>
+      <div class="rt-b">${C.on ? `<button type="button" data-rt="off">⏸ Apagar en este aparato</button>` : `<button type="button" data-rt="on">▶ Encender</button>`}</div>
       ${C.on && EV.ini ? `<div class="rt-sec"><b>Hoy (${esc(fcorta ? fcorta(EV.fecha) : EV.fecha)}): ${L.length} pesaje${L.length === 1 ? "" : "s"} del equipo</b>${L.length ? `<ul class="rt-l">${L.slice(0, 120).map(fila).join("")}</ul>` : `<p>Todavía nadie pesó hoy.</p>`}</div>` : ""}
       <div class="rt-sec"><b>Invitar a tu compañera</b><div class="rt-qr"><div>${QRG.svg(rtEnlace())}</div><div style="flex:1;min-width:200px"><p style="margin:0 0 6px">Que lo escanee con la <b>cámara</b> de su celular (se abre la app y queda unida). O mándale este código:</p><code>${esc(rtCodigo())}</code>
         <div class="rt-b"><button type="button" class="mini" data-rt="copiar">📋 Copiar enlace</button></div></div></div></div>
       <div class="rt-sec rt-nube"><b>☁ Copia de todo en la nube</b><p style="margin:4px 0">${NUBE.t ? `Última copia de este aparato: <b>${hhmm(NUBE.t)}</b> (${esc(haceTxt(NUBE.t))}).` : "Todavía no hay copia de este aparato."} ${NUBE.err ? `<span class="cel-w">No se pudo subir: ${esc(NUBE.err)} (se reintenta sola)</span>` : "Se hace sola cada 10 minutos si cambió algo, y al salir."}</p>
         <div class="rt-b"><button type="button" class="mini" data-rt="nubeya">☁ Copiar ahora</button><button type="button" class="mini" data-rt="copias">↩ Recuperar una copia</button></div><div class="rt-rec-z"></div></div>
+      ${qpSeccion(true)}
       <div class="rt-sec"><button type="button" class="mini" data-rt="salir">Salir del equipo en este aparato</button></div>`;
-    if (pedirNombre) setTimeout(() => { const i = In.querySelector('[data-rtf="nom"]'); if (i) i.focus(); }, 50);
+    if (pedirNombre && !YO.nom) yoPintar();
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("#rtchip")) { rtPintar(); return; }
@@ -8482,7 +8716,7 @@
     if (v === "off") { EV.cfg.on = false; rtGuardarCfg(EV.cfg); rtCerrar(); rtEstado("off"); rtPintar(); return; }
     if (v === "nubeya") { b.disabled = true; b.textContent = "Subiendo…"; NUBE.h = ""; rtNube(true).then(() => { toast(NUBE.err ? "No se pudo: " + NUBE.err : "✓ Copia guardada en la nube", NUBE.err ? "w" : "o"); rtPintar(); }); return; }
     if (v === "copias") { const z = document.querySelector("#rtm .rt-rec-z"); z.innerHTML = "<p>Buscando copias…</p>";
-      rtCopias().then((L) => { z.innerHTML = L.length ? `<div class="rt-rec"><p style="margin:6px 0"><b>Elige la copia.</b> Reemplaza TODO lo de este aparato por esa copia (antes se guarda lo de ahora, por si acaso).</p><ul class="rt-l">${L.map((x) => `<li><small>${x.t ? hhmm(x.t) : ""}</small><span>${esc(x.plat || "")} de <b>${esc(x.nom || "—")}</b>${x.dev === rtDev ? " (este aparato)" : ""} <small>· ${esc(haceTxt(x.t || 0))} · ${x.kb || "?"} KB</small></span><button type="button" class="mini" data-rt="rec" data-dev="${esc(x.dev)}">Usar</button></li>`).join("")}</ul></div>` : "<p>No hay copias en la nube todavía.</p>"; },
+      rtCopias().then((L) => { z.innerHTML = L.length ? `<div class="rt-rec"><p style="margin:6px 0"><b>Elige la copia.</b> Reemplaza TODO lo de este aparato por esa copia (antes se guarda lo de ahora, por si acaso).</p><ul class="rt-l">${L.map((x) => `<li><small>${x.t ? hhmm(x.t) : ""}</small><span><b>${esc(x.nom || "—")}</b> · ${esc(x.ap || x.plat || "")}${x.dev === rtDev ? " (este aparato)" : ""} <small>· ${esc(haceTxt(x.t || 0))} · ${x.kb || "?"} KB</small></span><button type="button" class="mini" data-rt="rec" data-dev="${esc(x.dev)}">Usar</button></li>`).join("")}</ul></div>` : "<p>No hay copias en la nube todavía.</p>"; },
         (e) => { z.innerHTML = `<p class="cel-w">No se pudo leer: ${esc(e.message)}</p>`; }); return; }
     if (v === "rec") { if (!confirm("Se reemplaza TODO lo de este aparato por esa copia de la nube.\n\nAntes se guarda una copia de lo que tienes ahora.\n\n¿Seguir?")) return;
       b.disabled = true; b.textContent = "…"; rtRecuperar(b.dataset.dev).catch((e) => { toast("No se pudo recuperar: " + e.message, "d"); b.disabled = false; b.textContent = "Usar"; }); return; }
@@ -8698,9 +8932,9 @@
   async function celScan() {
     const o0 = $("celm"); if (o0) o0.hidden = true;
     const pie = `<div class="cs-pie"><button type="button" data-cs="x">Cancelar</button><button type="button" data-cs="archivo">Mandar por archivo</button></div>`;
-    if (!("BarcodeDetector" in window) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
       celScanUI(`<div class="cs-msg"><div class="cs-e">📷</div><h3>Este celular no puede leer el QR aquí</h3><p>Usa «Mandar por archivo».</p>${pie}</div>`); return; }
-    let det; try { const f = await BarcodeDetector.getSupportedFormats(); if (!f.includes("qr_code")) throw 0; det = new BarcodeDetector({ formats: ["qr_code"] }); }
+    let det; try { det = await qrLector(); }
     catch (e) { celScanUI(`<div class="cs-msg"><div class="cs-e">📷</div><h3>Este celular no puede leer el QR aquí</h3><p>Usa «Mandar por archivo».</p>${pie}</div>`); return; }
     const o = celScanUI(`<video playsinline muted autoplay></video><div class="cs-marco"></div><div class="cs-top"><b>Apunta al QR de la PC</b><small>En la PC aprieta la tecla <kbd>|</kbd></small></div>${pie}`);
     try { CS.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); }
@@ -8709,7 +8943,7 @@
     let ocupado = false;
     CS.timer = setInterval(async () => {
       if (ocupado || !v.videoWidth) return; ocupado = true;
-      try { const L = await det.detect(v); const q = L.map((x) => x.rawValue).find((t) => /^http:\/\/[\w.-]+:\d+\/p\?k=[0-9a-f]+$/.test(t));
+      try { const L = await det(v); const q = L.find((t) => /^http:\/\/[\w.-]+:\d+\/p\?k=[0-9a-f]+$/.test(t));
         if (q) { celScanCerrar(); celScanListo(q); }
         else if (L.length) { const t = o.querySelector(".cs-top small"); if (t) t.textContent = "Ese QR no es el de la PC: en la PC aprieta la tecla |"; } }
       catch (e) {}
