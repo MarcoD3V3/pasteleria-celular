@@ -8322,7 +8322,7 @@
     } finally { META.lock = false; }
     rtLS("u-" + EV.fecha, EV.ult);
     if (!ap.length) return;
-    save();
+    flush();
     for (const x of ap) { try { refreshItem(x.id); } catch (e) {} }
     try { updateStats(); } catch (e) {}
     const otros = ap.filter((x) => x.r && x.r.dev !== rtDev);
@@ -8356,7 +8356,50 @@
       clearTimeout(EV.tPub); EV.tPub = setTimeout(rtPub, 15000);
     } finally { ks.forEach((k) => EV.vuelo.delete(k)); }
   }
+  // ---- COPIA DE TODO EN LA NUBE: cada aparato guarda su copia completa (comprimida) cada 10 min si cambió, y al salir
+  // Si el celular se borra o se pierde, se recupera desde «👥 → Recuperar copia».
+  const NUBE = { t: rtLS("nube-t") || 0, h: rtLS("nube-h") || "", tm: 0, va: false, err: "" };
+  async function rtNube(ya) {
+    if (!EV.cfg || !EV.cfg.on || !EV.cfg.k || NUBE.va || !navigator.onLine) return;
+    if (!ya && Date.now() - NUBE.t < 600000) { clearTimeout(NUBE.tm); NUBE.tm = setTimeout(() => rtNube(true), 600000 - (Date.now() - NUBE.t) + 500); return; }
+    let txt; try { txt = JSON.stringify(state); } catch (e) { return; }
+    const h = celHuellaV(txt); if (h === NUBE.h) return;
+    NUBE.va = true;
+    try {
+      const d = await celB64(txt), tok = await rtToken(), t = Date.now(), b = `${rtBase()}/salas/${EV.cfg.s}`;
+      const info = { t, nom: EV.cfg.nom || "", plat: MOVIL ? "celular" : "PC", kb: Math.round(d.length / 1024), n: Object.keys(state.days || {}).length };
+      let r = await fetch(`${b}/respaldos/${rtDev}.json?auth=${encodeURIComponent(tok)}`, { method: "PUT", body: JSON.stringify({ t, d }) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      r = await fetch(`${b}/respaldos_info/${rtDev}.json?auth=${encodeURIComponent(tok)}`, { method: "PUT", body: JSON.stringify(info) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      NUBE.t = t; NUBE.h = h; NUBE.err = ""; rtLS("nube-t", t); rtLS("nube-h", h);
+    } catch (e) { NUBE.err = e.message; } finally { NUBE.va = false; }
+    const o = $("rtm"); if (o && !o.hidden && !o.querySelector(".rt-rec")) rtPintar();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) try { rtNube(Date.now() - NUBE.t > 60000); } catch (e) {} });
+  async function rtCopias() {
+    const tok = await rtToken(), r = await fetch(`${rtBase()}/salas/${EV.cfg.s}/respaldos_info.json?auth=${encodeURIComponent(tok)}`);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = (await r.json()) || {}; return Object.entries(j).map(([dev, x]) => Object.assign({ dev }, x)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  }
+  async function rtRecuperar(dev) {
+    const tok = await rtToken(), r = await fetch(`${rtBase()}/salas/${EV.cfg.s}/respaldos/${dev}.json?auth=${encodeURIComponent(tok)}`);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(); if (!j || !j.d) throw new Error("esa copia está vacía");
+    const st = JSON.parse(await celDe64(j.d));
+    if (!st || typeof st !== "object" || !st.pesos || !st.fecha) throw new Error("la copia no parece de esta app");
+    flush();
+    const cur = JSON.stringify(state);
+    try { localStorage.setItem(BAKKEY, cur); } catch (e) {} if (DISK) try { DISK.set(BAKKEY, cur); } catch (e) {}
+    try { localStorage.setItem(STORAGE + "-antes-nube", cur); } catch (e) {}
+    const nt = JSON.stringify(st); let ok = false;
+    try { localStorage.setItem(STORAGE, nt); ok = true; } catch (e) {} if (DISK) try { if (DISK.set(STORAGE, nt)) ok = true; } catch (e) {}
+    if (!ok) throw new Error("no se pudo guardar en este aparato");
+    NUBE.h = ""; rtLS("nube-h", "");
+    toast("✓ Copia recuperada. Se abre de nuevo…", "o"); setTimeout(() => location.reload(), 700);
+  }
   function rtTrasGuardar() {
+    try { rtNube(); } catch (e) {}
     if (!EV.cfg || !EV.cfg.on) return;
     if (EV.fecha && state.fecha !== EV.fecha) { rtConectar(); return; }
     clearTimeout(EV.tPub); EV.tPub = setTimeout(rtPub, 200);
@@ -8414,6 +8457,8 @@
       ${C.on && EV.ini ? `<div class="rt-sec"><b>Hoy (${esc(fcorta ? fcorta(EV.fecha) : EV.fecha)}): ${L.length} pesaje${L.length === 1 ? "" : "s"} del equipo</b>${L.length ? `<ul class="rt-l">${L.slice(0, 120).map(fila).join("")}</ul>` : `<p>Todavía nadie pesó hoy.</p>`}</div>` : ""}
       <div class="rt-sec"><b>Invitar a tu compañera</b><div class="rt-qr"><div>${QRG.svg(rtEnlace())}</div><div style="flex:1;min-width:200px"><p style="margin:0 0 6px">Que lo escanee con la <b>cámara</b> de su celular (se abre la app y queda unida). O mándale este código:</p><code>${esc(rtCodigo())}</code>
         <div class="rt-b"><button type="button" class="mini" data-rt="copiar">📋 Copiar enlace</button></div></div></div></div>
+      <div class="rt-sec rt-nube"><b>☁ Copia de todo en la nube</b><p style="margin:4px 0">${NUBE.t ? `Última copia de este aparato: <b>${hhmm(NUBE.t)}</b> (${esc(haceTxt(NUBE.t))}).` : "Todavía no hay copia de este aparato."} ${NUBE.err ? `<span class="cel-w">No se pudo subir: ${esc(NUBE.err)} (se reintenta sola)</span>` : "Se hace sola cada 10 minutos si cambió algo, y al salir."}</p>
+        <div class="rt-b"><button type="button" class="mini" data-rt="nubeya">☁ Copiar ahora</button><button type="button" class="mini" data-rt="copias">↩ Recuperar una copia</button></div><div class="rt-rec-z"></div></div>
       <div class="rt-sec"><button type="button" class="mini" data-rt="salir">Salir del equipo en este aparato</button></div>`;
     if (pedirNombre) setTimeout(() => { const i = In.querySelector('[data-rtf="nom"]'); if (i) i.focus(); }, 50);
   }
@@ -8435,6 +8480,12 @@
     if (v === "nom") { const n = q("nom"); if (!n) { toast("Pon tu nombre", "w"); return; } EV.cfg.nom = n; rtGuardarCfg(EV.cfg); toast("✓ Guardado", "o"); if (EV.cfg.on && !EV.es) rtConectar(); else rtPintar(); return; }
     if (v === "on") { EV.cfg.on = true; rtGuardarCfg(EV.cfg); rtConectar(); rtPintar(); return; }
     if (v === "off") { EV.cfg.on = false; rtGuardarCfg(EV.cfg); rtCerrar(); rtEstado("off"); rtPintar(); return; }
+    if (v === "nubeya") { b.disabled = true; b.textContent = "Subiendo…"; NUBE.h = ""; rtNube(true).then(() => { toast(NUBE.err ? "No se pudo: " + NUBE.err : "✓ Copia guardada en la nube", NUBE.err ? "w" : "o"); rtPintar(); }); return; }
+    if (v === "copias") { const z = document.querySelector("#rtm .rt-rec-z"); z.innerHTML = "<p>Buscando copias…</p>";
+      rtCopias().then((L) => { z.innerHTML = L.length ? `<div class="rt-rec"><p style="margin:6px 0"><b>Elige la copia.</b> Reemplaza TODO lo de este aparato por esa copia (antes se guarda lo de ahora, por si acaso).</p><ul class="rt-l">${L.map((x) => `<li><small>${x.t ? hhmm(x.t) : ""}</small><span>${esc(x.plat || "")} de <b>${esc(x.nom || "—")}</b>${x.dev === rtDev ? " (este aparato)" : ""} <small>· ${esc(haceTxt(x.t || 0))} · ${x.kb || "?"} KB</small></span><button type="button" class="mini" data-rt="rec" data-dev="${esc(x.dev)}">Usar</button></li>`).join("")}</ul></div>` : "<p>No hay copias en la nube todavía.</p>"; },
+        (e) => { z.innerHTML = `<p class="cel-w">No se pudo leer: ${esc(e.message)}</p>`; }); return; }
+    if (v === "rec") { if (!confirm("Se reemplaza TODO lo de este aparato por esa copia de la nube.\n\nAntes se guarda una copia de lo que tienes ahora.\n\n¿Seguir?")) return;
+      b.disabled = true; b.textContent = "…"; rtRecuperar(b.dataset.dev).catch((e) => { toast("No se pudo recuperar: " + e.message, "d"); b.disabled = false; b.textContent = "Usar"; }); return; }
     if (v === "copiar") { const t = rtEnlace(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✓ Enlace copiado: mándaselo por WhatsApp", "o"), () => { window.prompt("Copia este enlace:", t); }); return; }
     if (v === "salir") { if (!confirm("¿Salir del equipo en este aparato? Tus pesos se quedan aquí; solo deja de verse en vivo.")) return; rtCerrar(); rtGuardarCfg(null); rtLS("cfg", null); EV.auth = null; rtLS("auth", null); rtEstado("off"); rtPintar(); return; }
   });
@@ -8442,7 +8493,7 @@
   try { const e0 = $("estado"); if (e0 && !$("rtchip")) e0.insertAdjacentHTML("afterend", `<button type="button" id="rtchip" hidden></button>`); } catch (e) {}
   // borrar lo guardado de días viejos
   try { const lim = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10); for (const k of Object.keys(localStorage)) { const m = k.match(/^rt-u-(\d{4}-\d{2}-\d{2})$/); if (m && m[1] < lim) localStorage.removeItem(k); } } catch (e) {}
-  if (EV.cfg && EV.cfg.on) setTimeout(rtConectar, 1200);
+  if (EV.cfg && EV.cfg.on) { setTimeout(rtConectar, 1200); setTimeout(() => { try { rtNube(); } catch (e) {} }, 20000); }
   // ---- generador de QR (modo bytes, corrección M, versiones 1-10): para el código del celular
   const QRG = (() => {
     const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];

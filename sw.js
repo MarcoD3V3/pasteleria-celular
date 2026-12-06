@@ -1,5 +1,5 @@
 // guarda la app en el celular para que abra sin internet
-const V = "pasteleria-6029b3ada2";
+const V = "pasteleria-72b97820cb";
 const ARCH = ["./", "index.html", "movil.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(ARCH)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
