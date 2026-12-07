@@ -2036,6 +2036,12 @@
     #dtm .dt-q small { font-size: .28em; font-weight: 700; color: #b8f5d0; margin-left: .2em; }
     #dtm .dt-q.vac { color: #ff9a6b; font-size: clamp(3rem, 10vw, 7rem); }
     #dtm .dt-q.cero { color: #ffd55a; }
+    #dtm.sub { background: #1c0f2b; }
+    #dtm.sub .dt-q { color: #ffb347; } #dtm.sub .dt-q small { color: #ffd9a8; } #dtm.sub .dt-des { color: #e9d4ff; }
+    #dtm.sub .dt-bar i { background: #ffb347; }
+    #dtm .dt-aviso { background: #ffb347; color: #2a1500; font-weight: 800; font-size: 1.15rem; padding: 6px 16px; border-radius: 999px; margin-bottom: 10px; }
+    #dtm .dt-pausa { width: min(320px, 60vw); height: 4px; border-radius: 4px; background: #ffb347; transform-origin: left; transform: scaleX(1); margin-bottom: 12px; opacity: .9; }
+    #dtm .dt-pausa.go { transform: scaleX(0); opacity: .25; transition: transform 1.5s linear, opacity 1.5s linear; }
     #dtm .dt-sig { padding: 12px 18px 18px; text-align: center; color: #9fb2c3; font-size: 1.05rem; }
     #dtm .dt-sig b { color: #e7eef5; }
     #hlm { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.55); display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; }
@@ -9283,16 +9289,31 @@
   // ---- PASAR A LA HOJA: un peso en grande, en el mismo orden de la hoja impresa. Cualquier tecla = siguiente
   const DT = { i: 0, rows: [] };
   function dtFilas() { return invRows().filter((r) => !r.extra || r.q != null); }
-  function dtQ(r) { if (r.q == null) return { t: "vacío", c: "vac" }; if (Math.abs(r.q) < 0.0005) return { t: "0", c: "cero" }; return { t: qx(r.q, r.um), c: "" }; }
+  // en kg (0.234) y litros (1.250): como se escribe en la hoja
+  function dtQ(r) {
+    const u0 = String(r.um || r.umg || "").toLowerCase();
+    let u = u0, v = r.q;
+    if (u0 === "g" || u0 === "gr") { u = "kg"; v = v == null ? v : v / 1000; } else if (u0 === "ml") { u = "L"; v = v == null ? v : v / 1000; }
+    else if (/^(kgm|kgs)$/.test(u0)) u = "kg"; else if (/^(ltr|lt|l)$/.test(u0)) u = "L";
+    const dec = u === "kg" || u === "L";
+    if (v == null) return { t: "vacío", c: "vac", u };
+    if (Math.abs(v) < 0.0005) return { t: dec ? "0.000" : "0", c: "cero", u };
+    return { t: dec ? (Math.round(v * 1000) / 1000).toFixed(3) : fmt(v), c: "", u };
+  }
+  // subrecetas (semielaborados): importantes → otro color y no se pasan rápido
+  const dtSub = (r) => /semielabor/i.test(r.fam || "") || /^\s*sub\s*rec/i.test(r.desc || "");
+  const DT_PAUSA = 1500;
   function dtPintar() {
     const o = $("dtm"); if (!o) return; const R = DT.rows, n = R.length;
     if (!n) { o.querySelector(".dt-c").innerHTML = `<div class="dt-des">La hoja está vacía</div>`; return; }
-    DT.i = Math.max(0, Math.min(n - 1, DT.i)); const r = R[DT.i], q = dtQ(r), um = r.um || r.umg || ""; // la unidad en que está el número (igual que en la hoja impresa)
+    DT.i = Math.max(0, Math.min(n - 1, DT.i)); const r = R[DT.i], q = dtQ(r), um = q.u || "", sub = dtSub(r);
+    o.classList.toggle("sub", sub); DT.desde = sub ? Date.now() : 0;
     const nx = R[DT.i + 1];
     o.querySelector(".dt-n").innerHTML = `<b>${DT.i + 1}</b> de ${n}`;
     o.querySelector(".dt-bar i").style.width = ((DT.i + 1) / n * 100).toFixed(1) + "%";
-    o.querySelector(".dt-c").innerHTML = `<div class="dt-fam">${esc(r.fam || "")}</div><div class="dt-cod">${esc(r.cod || "")}</div><div class="dt-des">${esc(r.desc || "")}</div>
+    o.querySelector(".dt-c").innerHTML = `${sub ? `<div class="dt-aviso">⚠ SUBRECETA · revisa bien antes de escribir</div><div class="dt-pausa"></div>` : ""}<div class="dt-fam">${esc(r.fam || "")}</div><div class="dt-cod">${esc(r.cod || "")}</div><div class="dt-des">${esc(r.desc || "")}</div>
       <div class="dt-q ${q.c}">${esc(q.t)}${q.c === "vac" || !um ? "" : `<small>${esc(um)}</small>`}</div>`;
+    if (sub) requestAnimationFrame(() => { const b = o.querySelector(".dt-pausa"); if (b) b.classList.add("go"); });
     o.querySelector(".dt-sig").innerHTML = DT.i >= n - 1 ? "✓ Es el último de la hoja · Esc para salir" : `Sigue: <b>${esc(nx.desc || "")}</b> · cualquier tecla o toque → siguiente · ← o Retroceso → anterior · Esc → salir`;
   }
   function dtAbrir() {
@@ -9307,6 +9328,7 @@
       o.addEventListener("click", (e) => {
         const b = e.target.closest("[data-dtb]");
         if (b) { e.stopPropagation(); const v = b.dataset.dtb; if (v === "x") dtCerrar(); else if (v === "ant") { DT.i--; dtPintar(); } else if (v === "ini") { DT.i = 0; dtPintar(); } return; }
+        if (DT.desde && Date.now() - DT.desde < DT_PAUSA) return;
         DT.i++; if (DT.i >= DT.rows.length) DT.i = DT.rows.length - 1; dtPintar();
       });
     }
@@ -9322,7 +9344,7 @@
     if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "Backspace" || e.key === "PageUp") DT.i--;
     else if (e.key === "Home") DT.i = 0;
     else if (e.key === "End") DT.i = DT.rows.length - 1;
-    else DT.i++;
+    else { if (DT.desde && Date.now() - DT.desde < DT_PAUSA) return; DT.i++; }
     dtPintar();
   }, true);
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-dt]"); if (!b) return; e.preventDefault(); try { closeKp(); } catch (x) {} dtAbrir(); });
