@@ -3641,7 +3641,7 @@
     let b = []; if (state.tipo === "diario" && state.fecha >= hoy() && typeof rotaPara === "function") { try { b = rotaPara(state.fecha).ids || []; } catch (e) {} }
     const L = [...new Set([...a, ...b])]; return L.length ? L : null;
   };
-  const visible = (it, q) => matches(it, q) && (ST.fil === "faltan" ? pend(it) && (!pdiaIds() || state.tipo !== "diario" || pdiaIds().includes(it.id)) : ST.fil === "hechos" ? brutoDe(it) != null : ST.fil === "hoy" ? (pdiaIds() || []).includes(it.id) : true);
+  const visible = (it, q) => matches(it, q) && (ST.fil === "faltan" ? pend(it) && (!it.opt || (pdiaIds() || []).includes(it.id)) : ST.fil === "hechos" ? brutoDe(it) != null : ST.fil === "hoy" ? (pdiaIds() || []).includes(it.id) : true);
   const SINLUG = "📍 Sin lugar";
   const porLug = () => !!(state.cfg && state.cfg.porLugar);
   const lugDe = (it) => { const l = (state.lug || {})[it.id]; return l && (state.lugs || []).includes(l) ? l : SINLUG; };
@@ -3721,7 +3721,7 @@
   let lastP = -1;
   function updateStats() {
     const PL = pdiaIds(), diaP = !!(PL && PL.length && state.tipo === "diario");
-    const base = diaP ? ITEMS.filter((i) => PL.includes(i.id)) : ITEMS.filter((i) => !i.opt); // pesaje del día: cuenta solo lo pedido
+    const base = ITEMS.filter((i) => !i.opt || (diaP && PL.includes(i.id))); // TODO lo que falta (no solo lo de «Para pesar hoy», que tiene su propio botón)
     { const bh = $("btn-hoy"); if (bh) { bh.hidden = !(PL && PL.length); const th = $("t-hoy"); if (th) th.textContent = state.fecha === hoy() ? "Para pesar hoy" : state.fecha > hoy() ? "Para pesar el " + pdDiaTxt(state.fecha).toLowerCase() + (pdDiaTxt(state.fecha).includes("/") ? "" : " " + fcorta(state.fecha)) : "Para pesar"; if (PL && PL.length) $("n-hoy").textContent = ITEMS.filter((i) => PL.includes(i.id) && brutoDe(i) == null).length + "/" + PL.length; } }
     const p = base.filter((i) => brutoDe(i) != null).length;
     $("n-pes").textContent = p + "/" + base.length;
