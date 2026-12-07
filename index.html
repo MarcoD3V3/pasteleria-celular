@@ -2022,6 +2022,22 @@
     html.movil #v-inicio .ini-acc button { flex: 1 1 calc(50% - 8px); justify-content: center; min-height: 48px; }
 
     /* ===================== HISTORIAL DE PESOS ===================== */
+    #dtm { position: fixed; inset: 0; z-index: 95; background: #0b1117; color: #f3f7fb; display: flex; flex-direction: column; user-select: none; }
+    #dtm[hidden] { display: none; }
+    #dtm .dt-top { display: flex; align-items: center; gap: 10px; padding: 12px 18px; font-size: 1rem; color: #9fb2c3; }
+    #dtm .dt-top b { color: #f3f7fb; } #dtm .dt-top .sp { flex: 1; }
+    #dtm .dt-top button { background: #1d2a35; color: #e7eef5; border: 1px solid #2f4252; border-radius: 10px; padding: 6px 12px; font: inherit; cursor: pointer; }
+    #dtm .dt-bar { height: 5px; background: #1d2a35; } #dtm .dt-bar i { display: block; height: 100%; background: #3ba7ff; transition: width .15s; }
+    #dtm .dt-c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 24px; cursor: pointer; }
+    #dtm .dt-fam { font-size: 1.1rem; color: #9fb2c3; text-transform: uppercase; letter-spacing: .06em; }
+    #dtm .dt-cod { font-size: 1.5rem; color: #9fb2c3; font-family: Consolas, monospace; margin-top: 4px; }
+    #dtm .dt-des { font-size: clamp(1.6rem, 4.2vw, 3rem); font-weight: 700; margin: 6px 0 10px; max-width: 95vw; }
+    #dtm .dt-q { font-size: clamp(5rem, 19vw, 14rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #5dffa0; }
+    #dtm .dt-q small { font-size: .28em; font-weight: 700; color: #b8f5d0; margin-left: .2em; }
+    #dtm .dt-q.vac { color: #ff9a6b; font-size: clamp(3rem, 10vw, 7rem); }
+    #dtm .dt-q.cero { color: #ffd55a; }
+    #dtm .dt-sig { padding: 12px 18px 18px; text-align: center; color: #9fb2c3; font-size: 1.05rem; }
+    #dtm .dt-sig b { color: #e7eef5; }
     #hlm { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.55); display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; }
     #hlm[hidden] { display: none; }
     #hlm .hl-in { width: min(720px, 100%); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
@@ -2221,7 +2237,7 @@
         <button type="button" id="b2-grp" class="b2i" title="Ir a un grupo (Alt+G)" aria-label="Ir a un grupo"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
         <button type="button" id="spill" class="spill" title="Buscar (o solo empieza a escribir)"><span>Buscar producto, código o número…</span><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
         <div class="tools">
-          <button type="button" class="mini" data-act="porlugar" id="btn-lug" title="Pesar en el orden de los lugares (cámara, congelador, estante…): el orden en que caminas">📍 Por lugar</button><button type="button" class="mini" data-act="revisar" id="btn-rev" title="Revisión final: confirma pesos, sumas y servicio antes de exportar">✅ Revisar</button><button type="button" class="mini" data-hl="abrir" title="Historial: cada peso que se agregó, cambió o borró, con la hora y quién">📜 Historial</button><button type="button" class="mini" data-act="ordm" id="btn-ordm" title="Cambiar el orden de los productos y grupos aquí mismo">↕ Ordenar</button>
+          <button type="button" class="mini" data-act="porlugar" id="btn-lug" title="Pesar en el orden de los lugares (cámara, congelador, estante…): el orden en que caminas">📍 Por lugar</button><button type="button" class="mini" data-act="revisar" id="btn-rev" title="Revisión final: confirma pesos, sumas y servicio antes de exportar">✅ Revisar</button><button type="button" class="mini" data-hl="abrir" title="Historial: cada peso que se agregó, cambió o borró, con la hora y quién">📜 Historial</button><button type="button" class="mini" data-dt="abrir" title="Pasar a mano a la hoja: un peso en grande, en el orden de la hoja. Cualquier tecla = siguiente">📝 Pasar a la hoja</button><button type="button" class="mini" data-act="ordm" id="btn-ordm" title="Cambiar el orden de los productos y grupos aquí mismo">↕ Ordenar</button>
           <button type="button" class="mini" data-act="qedit" title="Productos y grupos: agregar, nombre, código, unidad, servicio, modo rápido, ocultar, borrar…">⚙ Configurar</button>
         </div>
       </div>
@@ -2250,6 +2266,7 @@
     <div class="nlab ntool-l">Herramientas</div>
     <button type="button" class="ntool nrap" data-px="btn-rapido" title="Modo rápido (Alt+R)"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Modo rápido <kbd class="nk">Alt+R</kbd></button>
     <button type="button" class="ntool" data-hl="abrir" title="Cada peso que se agregó, cambió o borró"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Historial</button>
+    <button type="button" class="ntool" data-dt="abrir" title="Un peso en grande, en el orden de la hoja: cualquier tecla pasa al siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Pasar a la hoja</button>
     <button type="button" class="ntool" data-act="revisar" title="Revisión final antes de exportar"><svg class="i" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg>Revisar</button>
     <button type="button" class="ntool" data-act="ordm" title="Cambiar el orden aquí mismo"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Ordenar</button>
     <button type="button" class="ntool" data-act="qedit" title="Productos y grupos"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Configurar</button>
@@ -9263,6 +9280,52 @@
     let o = $("hlm"); if (!o) { o = document.createElement("div"); o.id = "hlm"; document.body.appendChild(o); }
     HL.open = true; HL.f = state.fecha; if (q != null) HL.q = q; o.hidden = false; hlPintar();
   }
+  // ---- PASAR A LA HOJA: un peso en grande, en el mismo orden de la hoja impresa. Cualquier tecla = siguiente
+  const DT = { i: 0, rows: [] };
+  function dtFilas() { return invRows().filter((r) => !r.extra || r.q != null); }
+  function dtQ(r) { if (r.q == null) return { t: "vacío", c: "vac" }; if (Math.abs(r.q) < 0.0005) return { t: "0", c: "cero" }; return { t: qx(r.q, r.um), c: "" }; }
+  function dtPintar() {
+    const o = $("dtm"); if (!o) return; const R = DT.rows, n = R.length;
+    if (!n) { o.querySelector(".dt-c").innerHTML = `<div class="dt-des">La hoja está vacía</div>`; return; }
+    DT.i = Math.max(0, Math.min(n - 1, DT.i)); const r = R[DT.i], q = dtQ(r), um = r.um || r.umg || ""; // la unidad en que está el número (igual que en la hoja impresa)
+    const nx = R[DT.i + 1];
+    o.querySelector(".dt-n").innerHTML = `<b>${DT.i + 1}</b> de ${n}`;
+    o.querySelector(".dt-bar i").style.width = ((DT.i + 1) / n * 100).toFixed(1) + "%";
+    o.querySelector(".dt-c").innerHTML = `<div class="dt-fam">${esc(r.fam || "")}</div><div class="dt-cod">${esc(r.cod || "")}</div><div class="dt-des">${esc(r.desc || "")}</div>
+      <div class="dt-q ${q.c}">${esc(q.t)}${q.c === "vac" || !um ? "" : `<small>${esc(um)}</small>`}</div>`;
+    o.querySelector(".dt-sig").innerHTML = DT.i >= n - 1 ? "✓ Es el último de la hoja · Esc para salir" : `Sigue: <b>${esc(nx.desc || "")}</b> · cualquier tecla o toque → siguiente · ← o Retroceso → anterior · Esc → salir`;
+  }
+  function dtAbrir() {
+    DT.rows = dtFilas(); if (DT.i >= DT.rows.length) DT.i = 0;
+    let o = $("dtm");
+    if (!o) {
+      o = document.createElement("div"); o.id = "dtm"; o.tabIndex = -1;
+      o.innerHTML = `<div class="dt-top"><span>📝 Pasar a la hoja · ${esc(fechaTxt())}</span><span class="dt-n"></span><span class="sp"></span>
+        <button type="button" data-dtb="ini">⏮ Inicio</button><button type="button" data-dtb="ant">← Anterior</button><button type="button" data-dtb="x">✕ Salir</button></div>
+        <div class="dt-bar"><i></i></div><div class="dt-c"></div><div class="dt-sig"></div>`;
+      document.body.appendChild(o);
+      o.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-dtb]");
+        if (b) { e.stopPropagation(); const v = b.dataset.dtb; if (v === "x") dtCerrar(); else if (v === "ant") { DT.i--; dtPintar(); } else if (v === "ini") { DT.i = 0; dtPintar(); } return; }
+        DT.i++; if (DT.i >= DT.rows.length) DT.i = DT.rows.length - 1; dtPintar();
+      });
+    }
+    o.hidden = false; dtPintar(); try { o.focus(); } catch (e) {}
+  }
+  function dtCerrar() { const o = $("dtm"); if (o) o.hidden = true; }
+  // las teclas solo cuentan mientras está abierto (y no llegan a la app de atrás)
+  document.addEventListener("keydown", (e) => {
+    const o = $("dtm"); if (!o || o.hidden) return;
+    if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab"].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === "Escape") { dtCerrar(); return; }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "Backspace" || e.key === "PageUp") DT.i--;
+    else if (e.key === "Home") DT.i = 0;
+    else if (e.key === "End") DT.i = DT.rows.length - 1;
+    else DT.i++;
+    dtPintar();
+  }, true);
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-dt]"); if (!b) return; e.preventDefault(); try { closeKp(); } catch (x) {} dtAbrir(); });
   function hlCerrar() { const o = $("hlm"); if (o) o.hidden = true; HL.open = false; }
   document.addEventListener("click", (e) => {
     const o = $("hlm"); if (o && !o.hidden && e.target === o) { hlCerrar(); return; }
