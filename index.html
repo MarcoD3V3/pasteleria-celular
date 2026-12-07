@@ -10521,7 +10521,7 @@
             </div>`).join("") : `<div class="ini-vac"><span>🏭</span><p>Agrega lo sugerido o busca una subreceta abajo</p></div>`}
           <label class="fx-s rq-bus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><input id="td-q" type="search" placeholder="Agregar tanda: busca la subreceta (bizcochuelo, flan, masa…)" value="${esc(TZS.q || "")}" autocomplete="off"></label>
           ${bus.length ? `<div class="rq-sug">${bus.map((f) => `<button type="button" data-td="add:${esc(f.cod)}"><b>${esc(f.nom)}</b><small>${esc(f.cod)} · ${esc(U(f.u))}</small></button>`).join("")}</div>` : ""}
-          ${D.items.length && MOVIL ? `<div class="rq-act"><button type="button" class="primary" data-pp="mandar:td">📤 Mandar a la laptop</button><button type="button" data-pp="qr:td">📴 Por QR</button><button type="button" class="danger" data-td="vaciar">Vaciar</button></div>` : ""}${D.items.length && !MOVIL ? `<div class="rq-act">${hayD ? `<button type="button" class="primary" data-td="ir"${listos.length ? "" : " disabled"}>🤖 Pedir ${listos.length} tanda${listos.length === 1 ? "" : "s"} en FBH (asistente)</button>` : ""}<button type="button" data-td="imp">🖨 Imprimir pedido</button><button type="button" class="danger" data-td="vaciar">Vaciar</button></div>` : ""}
+          ${D.items.length && MOVIL ? `<div class="rq-act"><button type="button" class="primary" data-pp="mandar:td">📤 Mandar a la laptop</button><button type="button" data-pp="qr:td">📴 Por QR</button><button type="button" class="danger" data-td="vaciar">Vaciar</button></div>` : ""}${D.items.length && !MOVIL ? `<div class="rq-act">${hayD ? `<button type="button" class="primary" data-td="irauto"${listos.length ? "" : " disabled"} title="FBH trabaja escondido: crea cada tanda y revisa que aparezca en la lista. Si algo no cuadra, se detiene y te lo muestra.">⚡ Pedir ${listos.length} tanda${listos.length === 1 ? "" : "s"} solo</button><button type="button" data-td="ir"${listos.length ? "" : " disabled"}>🤖 Pedir en FBH (asistente)</button>` : ""}<button type="button" data-td="imp">🖨 Imprimir pedido</button><button type="button" class="danger" data-td="vaciar">Vaciar</button></div>` : ""}
         </section>
         <section class="dp"><div class="dph"><h3>💡 Sugerido</h3><small>lo que te toca preparar y las reservas</small></div>
           ${sug.length ? `<div class="ini-fl">${sug.map((x) => `<div class="ini-f"><div class="ini-fn"><b>${esc(x.nom)}</b><small>${esc(x.por)} · ${fmt(r3(x.cant))} ${esc(U(x.u))}</small></div><button type="button" class="lnk" data-td="sug:${esc(x.cod)}:${x.cant}">+ agregar</button></div>`).join("")}</div>` : `<div class="ini-vac"><span>✅</span><p>Nada urgente que preparar</p></div>`}
@@ -10586,6 +10586,16 @@
     if (v === "imp") { tdPrint(tdLista().map((r) => ({ cod: r.x.cod, nom: r.nom, cant: r.x.cant, u: r.u })), D.f, "Pedido de tandas · Pastelería"); return; }
     if (v === "impd") { const G = tdMias().find((g) => g.f === a); if (G) tdPrint(G.L.filter((x) => !x.id || (state.tzRec || {})["fbh:" + x.id] !== "no"), G.f, "Tandas pedidas · Pastelería"); return; }
     if (v === "vaciar") { if (!confirm("¿Vaciar el pedido de tandas?")) return; D.items = []; save(); tdRender(); return; }
+    if (v === "irauto") {
+      const L = tdLista().filter((r) => r.ok && (!r.avisos.length || r.x.forzar)); if (!L.length) return;
+      if (TZS.auto && Date.now() - TZS.auto < 5 * 60000) { toast("⚡ Ya se están pidiendo tandas en segundo plano. Espera el aviso.", "w"); return; }
+      const txt = L.map((r) => `• ${r.nom} · ${fmt(r.x.cant)} ${pdUni(r.u)} (${r.ins.length} insumos)`).join("\n");
+      if (!confirm(`⚡ Pedir tandas SOLO, en segundo plano, para el ${pdDiaTxt(D.f)}:\n\n${txt}\n\nSolicitar a: Almacén Central.\nFBH trabaja escondido: llena y revisa cada una, aprieta «Crear tanda» UNA vez y confirma que aparece en la lista de FBH.\nSi algo no cuadra, NO la crea: te muestra FBH para que sigas tú. Nunca aprieta «Anular».\n\n¿Pedir así?`)) return;
+      const draft = { auto: true, items: L.map((r) => ({ id: r.x.cod + "|" + D.f, cod: r.x.cod, nom: r.nom, cant: r.x.cant, rend: null, f: D.f })) };
+      TZS.auto = Date.now();
+      window.desktop.fbh.tandas(JSON.parse(JSON.stringify(draft))).then((r) => { if (r && r.err) { TZS.auto = 0; toast("No se pudo: " + r.err, "w"); } else toast("⚡ Pidiendo las tandas en segundo plano… puedes seguir trabajando. Te aviso cuando estén verificadas.", "o"); });
+      return;
+    }
     if (v === "ir") {
       const L = tdLista().filter((r) => r.ok && (!r.avisos.length || r.x.forzar)); if (!L.length) return;
       const txt = L.map((r) => `• ${r.nom} · ${fmt(r.x.cant)} ${pdUni(r.u)} (${r.ins.length} insumos)`).join("\n");
@@ -10600,7 +10610,10 @@
     state.tzOk = state.tzOk || {}; const D = tdDraft();
     for (const [k, v] of Object.entries(H)) { state.tzOk[k] = (v && v.t) || Date.now(); const cod = k.split("|")[0]; D.items = D.items.filter((x) => x.cod !== cod); }
     state.tzHist = state.tzHist || []; state.tzHist.push({ t: Date.now(), f: (T.items[0] || {}).f, items: T.items.filter((x) => H[x.id]) });
-    save(); if (ST.tab === "tandas") renderTandas(); toast(`✓ ${n} tanda(s) pedidas en FBH. El almacén te manda sus insumos.`, "o");
+    TZS.auto = 0;
+    save(); if (ST.tab === "tandas") renderTandas();
+    if (T.enviado) { toast(`✅ ${n} tanda(s) CREADAS solas y verificadas en la lista de FBH. El almacén te manda sus insumos.`, "o"); return; }
+    toast(`✓ ${n} tanda(s) pedidas en FBH. El almacén te manda sus insumos.`, "o");
   });
   // =====================================================================
   //  PLANIFICAR: escalar una receta · qué preparar hoy, mañana y pasado · cuánto rinde de verdad cada preparación
@@ -12219,8 +12232,14 @@
   // requisición automática: avisos mientras FBH trabaja escondido
   if (window.desktop && window.desktop.fbh && window.desktop.fbh.alRqAuto) window.desktop.fbh.alRqAuto((x) => {
     if (!x) return;
-    if (x.tipo === "paso") { RQ.auto = Date.now(); if (/^Enviando/.test(x.msg || "")) toast("⚡ " + x.msg, "i"); return; }
-    if (x.tipo === "falla") { RQ.auto = 0; toast("⚠ Se detuvo la requisición automática: " + (x.msg || "") + " Te abrí FBH para que sigas tú.", "w"); try { if (window.desktop.avisar) window.desktop.avisar("La requisición automática se detuvo y NO se envió:\n\n" + (x.msg || "") + "\n\nTe abrí FBH para que la revises y sigas tú."); } catch (e) {} }
+    const tz = x.que === "tz";
+    if (x.tipo === "paso") { if (tz) { TZS.auto = Date.now(); if (/^✓/.test(x.msg || "")) toast("⚡ " + x.msg, "i"); } else { RQ.auto = Date.now(); if (/^Enviando/.test(x.msg || "")) toast("⚡ " + x.msg, "i"); } return; }
+    if (x.tipo === "falla") {
+      if (tz) TZS.auto = 0; else RQ.auto = 0;
+      const que = tz ? "El pedido de tandas automático se detuvo" : "La requisición automática se detuvo y NO se envió";
+      toast("⚠ " + que + ": " + (x.msg || "") + " Te abrí FBH para que sigas tú.", "w");
+      try { if (window.desktop.avisar) window.desktop.avisar(que + ":\n\n" + (x.msg || "") + "\n\nTe abrí FBH para que lo revises y sigas tú."); } catch (e) {}
+    }
   });
   if (window.desktop && window.desktop.fbh && window.desktop.fbh.alRequi) window.desktop.fbh.alRequi((R) => {
     if (!R) return; const n = Object.keys(R.hechos || {}).length; if (!n) return;
