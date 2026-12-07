@@ -11995,7 +11995,7 @@
             : `<p class="dp-e">Agrega lo sugerido o busca un insumo abajo.</p>`}
           <label class="fx-s rq-bus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><input id="rq-q" type="search" placeholder="Agregar insumo: busca por nombre o código…" value="${esc(RQ.q || "")}" autocomplete="off"></label>
           ${bus.length ? `<div class="rq-sug">${bus.map((x) => `<button type="button" data-rq="nuevo:${esc(x.cod)}:${x.u}" data-nom="${esc(x.nom)}"><b>${esc(x.nom)}</b><small>${esc(x.cod)} · ${rqUTxt(x.u)}</small></button>`).join("")}</div>` : ""}
-          ${D.items.length && MOVIL ? `<div class="rq-act"><button type="button" class="primary" data-pp="mandar:rq">📤 Mandar a la laptop</button><button type="button" data-pp="qr:rq">📴 Por QR</button><button type="button" class="danger" data-rq="vaciar">Vaciar</button></div>` : ""}${D.items.length && !MOVIL ? `<div class="rq-act">${window.desktop && window.desktop.fbh && window.desktop.fbh.requi ? `<button type="button" class="primary" data-rq="fbh">🤖 ${A ? "Agregar a la N° " + esc(A.num) : "Pasar a FBH (asistente)"}</button>` : ""}<button type="button" data-rq="copiar">📋 Copiar</button><button type="button" data-rq="wa">WhatsApp</button><button type="button" data-rq="print">🖨 Imprimir</button><button type="button" class="primary" data-rq="hecha">✓ Ya la pasé a FBH</button><button type="button" class="danger" data-rq="vaciar">Vaciar</button></div>` : ""}</section>
+          ${D.items.length && MOVIL ? `<div class="rq-act"><button type="button" class="primary" data-pp="mandar:rq">📤 Mandar a la laptop</button><button type="button" data-pp="qr:rq">📴 Por QR</button><button type="button" class="danger" data-rq="vaciar">Vaciar</button></div>` : ""}${D.items.length && !MOVIL ? `<div class="rq-act">${window.desktop && window.desktop.fbh && window.desktop.fbh.requi ? `<button type="button" class="primary" data-rq="fbhauto" title="FBH trabaja escondido: agrega todo a la misma requisición y la envía. Si algo no cuadra, se detiene y te lo muestra.">⚡ ${A ? "Agregar a la N° " + esc(A.num) + " y enviar solo" : "Pasar y enviar solo"}</button><button type="button" data-rq="fbh">🤖 ${A ? "Agregar a la N° " + esc(A.num) : "Pasar a FBH (asistente)"}</button>` : ""}<button type="button" data-rq="copiar">📋 Copiar</button><button type="button" data-rq="wa">WhatsApp</button><button type="button" data-rq="print">🖨 Imprimir</button><button type="button" class="primary" data-rq="hecha">✓ Ya la pasé a FBH</button><button type="button" class="danger" data-rq="vaciar">Vaciar</button></div>` : ""}</section>
         ${rqFbhHtml()}
         <section class="dp s3"><div class="dph"><h3>Mis requisiciones</h3><small>las que enviaste en FBH · toca una para ver todo</small></div>
           ${hist.length ? `<div class="rq-fl">${hist.map((R) => { const E = rqEnFbh(R), FL = R.num && FBX.d ? FBX.d.requi.filter((q) => String(q.n) === String(R.num)) : [];
@@ -12180,6 +12180,14 @@
       window.desktop.fbh.requi(JSON.parse(JSON.stringify(D))).then((r) => { if (r && r.err) toast("No se pudo abrir: " + r.err, "w"); else toast("🤖 Asistente de requisición abierto en FBH", "o"); });
       return;
     }
+    if (v === "fbhauto") {
+      if (RQ.auto && Date.now() - RQ.auto < 5 * 60000) { toast("⚡ Ya se está pasando una requisición en segundo plano. Espera el aviso.", "w"); return; }
+      const nA = RQA.d && RQA.d.num && !rqAbEnviada(RQA.d) ? RQA.d.num : "";
+      if (!confirm(`⚡ Pasar y ENVIAR solo, en segundo plano\n\nFBH trabaja escondido: agrega los ${D.items.length} productos ${nA ? `a tu requisición N° ${nA} (la que aún no envías)` : "en una requisición nueva"} y al final aprieta «Enviar Requisición» por ti.\n\nEntrega ${fx(D.entrega)} · Almacén Central · Ref. ${D.ref || "PASTELERIA"}\n\n${D.items.map((x) => "· " + x.nom + " — " + fmt(x.q) + " " + uTxt(x.u)).slice(0, 25).join("\n")}${D.items.length > 25 ? "\n…y " + (D.items.length - 25) + " más" : ""}\n\nAntes de enviar revisa que TODO esté en la tabla. Si algo no cuadra, NO envía: te muestra FBH para que sigas tú. Nunca elimina nada.\n\n¿Enviar así?`)) return;
+      RQ.auto = Date.now();
+      window.desktop.fbh.requi({ ...JSON.parse(JSON.stringify(D)), auto: true }).then((r) => { if (r && r.err) { RQ.auto = 0; toast("No se pudo: " + r.err, "w"); } else toast("⚡ Pasando la requisición en segundo plano… puedes seguir trabajando. Te aviso al enviarla.", "o"); });
+      return;
+    }
     if (v === "leerfbh") { if (!(window.desktop && window.desktop.fbh && window.desktop.fbh.leerRequi)) return; toast("Leyendo tus requisiciones en FBH…", "i"); window.desktop.fbh.leerRequi().then((r) => { if (!r || !r.ok) toast(r && r.err === "ocupado" ? "Ahora no se puede (FBH abierto o leyendo otra cosa). Se lee solo cada hora." : "No pude leer las requisiciones ahora", "w"); }); return; }
     if (v === "copiar") { copiar(rqTexto(D)); return; }
     if (v === "abprint" && RQA.d) { rqVista(RQA.d); return; }
@@ -12208,9 +12216,17 @@
     if (v === "hecha") { state.req = state.req || []; state.req.push({ id: uid(), t: Date.now(), entrega: D.entrega, ref: D.ref, items: D.items.map((x) => ({ ...x })) }); state.rqd = null; save(); renderPedidos(); toast("✓ Guardada en «Mis requisiciones». Cuando FBH la lea, verás si llegó.", "o"); return; }
   });
   // cuando terminas en FBH: la requisición pasa a «Mis requisiciones»
+  // requisición automática: avisos mientras FBH trabaja escondido
+  if (window.desktop && window.desktop.fbh && window.desktop.fbh.alRqAuto) window.desktop.fbh.alRqAuto((x) => {
+    if (!x) return;
+    if (x.tipo === "paso") { RQ.auto = Date.now(); if (/^Enviando/.test(x.msg || "")) toast("⚡ " + x.msg, "i"); return; }
+    if (x.tipo === "falla") { RQ.auto = 0; toast("⚠ Se detuvo la requisición automática: " + (x.msg || "") + " Te abrí FBH para que sigas tú.", "w"); try { if (window.desktop.avisar) window.desktop.avisar("La requisición automática se detuvo y NO se envió:\n\n" + (x.msg || "") + "\n\nTe abrí FBH para que la revises y sigas tú."); } catch (e) {} }
+  });
   if (window.desktop && window.desktop.fbh && window.desktop.fbh.alRequi) window.desktop.fbh.alRequi((R) => {
     if (!R) return; const n = Object.keys(R.hechos || {}).length; if (!n) return;
+    RQ.auto = 0;
     const D = rqDraft(); D.items = D.items.filter((x) => !(R.hechos || {})[x.cod]); if (!D.items.length) state.rqd = null;
+    if (R.enviado) { save(); rqAbCargar(); renderPedidos(); toast(`✅ Requisición N° ${R.num} ENVIADA sola · ${n} producto(s). Pasa a «Mis requisiciones» cuando FBH la lea.`, "o"); return; }
     save(); rqAbCargar(); toast(`✓ ${n} producto(s) en la requisición${R.num ? " N° " + R.num : ""}. Queda guardada; cuando la envíes en FBH pasa a «Mis requisiciones».`, "o");
   });
   document.addEventListener("change", (e) => {
