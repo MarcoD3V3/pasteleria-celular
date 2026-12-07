@@ -2021,6 +2021,32 @@
     html.movil .sbt-ay, html.movil .fx-ex { display: none !important; }
     html.movil #v-inicio .ini-acc button { flex: 1 1 calc(50% - 8px); justify-content: center; min-height: 48px; }
 
+    /* ===================== HISTORIAL DE PESOS ===================== */
+    #hlm { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.55); display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; }
+    #hlm[hidden] { display: none; }
+    #hlm .hl-in { width: min(720px, 100%); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+    #hlm .hl-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    #hlm .hl-top h3 { margin: 0; flex: 1; font-size: 1.1rem; }
+    #hlm .hl-top button { min-height: 32px; }
+    #hlm .hl-f { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
+    #hlm .hl-f input { flex: 1 1 200px; }
+    #hlm .hl-f .seg button { min-height: 34px; }
+    #hlm .hl-res { font-size: .85rem; color: var(--muted); margin: 6px 0 8px; }
+    #hlm ul { list-style: none; margin: 0; padding: 0; }
+    #hlm li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+    #hlm li time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); padding-top: 1px; }
+    #hlm li .hl-q { font-size: .8rem; color: var(--muted); }
+    #hlm li .hl-c { margin-top: 3px; font-size: .9rem; line-height: 1.5; }
+    #hlm li .hl-c s { color: var(--muted); }
+    #hlm .hl-k { display: inline-block; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 8px; margin-right: 4px; background: var(--paper2); }
+    #hlm .hl-k.add { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    #hlm .hl-k.del { background: var(--bad-soft); color: var(--bad); }
+    #hlm .hl-k.cam { background: var(--accent-soft); color: var(--accent); }
+    #hlm .hl-up { color: var(--ok); font-weight: 700; } #hlm .hl-dn { color: var(--bad); font-weight: 700; }
+    #hlm .hl-nada { text-align: center; padding: 30px 10px; color: var(--muted); }
+    #hlm .hl-nota { font-size: .8rem; color: var(--muted); margin-top: 10px; }
+    #hlm li button.lnk { font-size: .8rem; }
+
     /* ===================== PEDIDOS DEL CELULAR → LAPTOP ===================== */
     .pp-ban { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; background: var(--accent-soft); }
     .pp-ban .pp-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
@@ -2195,7 +2221,7 @@
         <button type="button" id="b2-grp" class="b2i" title="Ir a un grupo (Alt+G)" aria-label="Ir a un grupo"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
         <button type="button" id="spill" class="spill" title="Buscar (o solo empieza a escribir)"><span>Buscar producto, código o número…</span><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
         <div class="tools">
-          <button type="button" class="mini" data-act="porlugar" id="btn-lug" title="Pesar en el orden de los lugares (cámara, congelador, estante…): el orden en que caminas">📍 Por lugar</button><button type="button" class="mini" data-act="revisar" id="btn-rev" title="Revisión final: confirma pesos, sumas y servicio antes de exportar">✅ Revisar</button><button type="button" class="mini" data-act="ordm" id="btn-ordm" title="Cambiar el orden de los productos y grupos aquí mismo">↕ Ordenar</button>
+          <button type="button" class="mini" data-act="porlugar" id="btn-lug" title="Pesar en el orden de los lugares (cámara, congelador, estante…): el orden en que caminas">📍 Por lugar</button><button type="button" class="mini" data-act="revisar" id="btn-rev" title="Revisión final: confirma pesos, sumas y servicio antes de exportar">✅ Revisar</button><button type="button" class="mini" data-hl="abrir" title="Historial: cada peso que se agregó, cambió o borró, con la hora y quién">📜 Historial</button><button type="button" class="mini" data-act="ordm" id="btn-ordm" title="Cambiar el orden de los productos y grupos aquí mismo">↕ Ordenar</button>
           <button type="button" class="mini" data-act="qedit" title="Productos y grupos: agregar, nombre, código, unidad, servicio, modo rápido, ocultar, borrar…">⚙ Configurar</button>
         </div>
       </div>
@@ -2223,6 +2249,7 @@
     <button type="button" data-tab="envases"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Envases</button>
     <div class="nlab ntool-l">Herramientas</div>
     <button type="button" class="ntool nrap" data-px="btn-rapido" title="Modo rápido (Alt+R)"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Modo rápido <kbd class="nk">Alt+R</kbd></button>
+    <button type="button" class="ntool" data-hl="abrir" title="Cada peso que se agregó, cambió o borró"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Historial</button>
     <button type="button" class="ntool" data-act="revisar" title="Revisión final antes de exportar"><svg class="i" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg>Revisar</button>
     <button type="button" class="ntool" data-act="ordm" title="Cambiar el orden aquí mismo"><svg class="i" viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Ordenar</button>
     <button type="button" class="ntool" data-act="qedit" title="Productos y grupos"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Configurar</button>
@@ -2648,7 +2675,7 @@
   const BAKKEY = STORAGE + "-copia";
   // «Deshacer» (Ctrl+Z): guarda cómo estaba todo antes de cada cambio (pesos, envases, servicio, notas, mínimos, configurar…)
   const UNDO = []; UNDO.base = null; UNDO.lock = false; UNDO.ready = false;
-  const U_SKIP = new Set(["savedAt", "bak", "exp", "cfg", "creado"]);
+  const U_SKIP = new Set(["savedAt", "bak", "exp", "cfg", "creado", "hlog", "hlogB"]);
   const undoNorm = () => JSON.stringify(state, function (k, v) { return this === state && U_SKIP.has(k) ? undefined : v; });
   function undoTrack() {
     if (!UNDO.ready) return;
@@ -2668,6 +2695,8 @@
 
   function adopt(d) {
     state.cel = d.cel && typeof d.cel === "object" ? d.cel : {};
+    state.hlog = d.hlog && typeof d.hlog === "object" ? d.hlog : {}; // historial de pesos (14 días)
+    state.hlogB = d.hlogB && typeof d.hlogB === "object" && d.hlogB.b ? d.hlogB : null;
     state.fecha = d.fecha || state.fecha;
     state.pesos = d.pesos || {};
     state.env = d.env || {};
@@ -7456,7 +7485,7 @@
     if (!e) { toast("No hay nada que deshacer", "i"); undoBtn(); return; }
     const d = JSON.parse(e.s), ahora = JSON.parse(UNDO.base || "{}");
     const desc = undoDesc(ahora, d);
-    Object.assign(d, { cfg: state.cfg, bak: state.bak, exp: state.exp, creado: state.creado });
+    Object.assign(d, { cfg: state.cfg, bak: state.bak, exp: state.exp, creado: state.creado, hlog: state.hlog, hlogB: state.hlogB });
     UNDO.lock = true;
     try { adopt(d); flush(); } finally { UNDO.lock = false; }
     renderTab(ST.tab);
@@ -9104,6 +9133,111 @@
   setTimeout(() => { if (MOVIL) fbNubeBajar(); else { fbNubeSubir(true); ppRevisar(); } }, 5000);
   setInterval(() => { if (document.hidden && MOVIL) return; if (MOVIL) fbNubeBajar(); else { fbNubeSubir(); ppRevisar(); } }, 45000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (MOVIL) { fbNubeBajar(); PP.mioT = 0; ppMio(); } else ppRevisar(); });
+
+  // ===================== HISTORIAL DE PESOS: cada cambio YA TERMINADO (no cada tecla) de peso, envases o servicio,
+  // con la hora, quién y desde qué aparato. Sirve para ver que de verdad se agregó. Se guarda con tus datos (14 días).
+  const HL = { f: null, q: "", solo: "todo", open: false };
+  function hlSnap(id) {
+    const it = BYID[id], l = rtLoc(id); let e = "", sv = null, n = null;
+    try { const L = (state.env[id] || []).filter((x) => x && (x.c || x.g)); e = L.length ? envUltTxt(L) : ""; } catch (x) {}
+    try { sv = it ? servDe(it) : null; } catch (x) {}
+    try { n = it ? netoDe(it) : null; } catch (x) {}
+    return { k: JSON.stringify(l), p: l.p == null ? "" : String(l.p), e, s: sv, n };
+  }
+  function hlBase() {
+    const B = state.hlogB;
+    if (B && B.f === state.fecha && B.b) return B;
+    const b = {}; for (const id of rtIds()) if (BYID[id]) b[id] = hlSnap(id);
+    state.hlogB = { f: state.fecha, ini: Date.now(), b };
+    state.hlog = state.hlog && typeof state.hlog === "object" ? state.hlog : {};
+    if (!state.hlog[state.fecha]) state.hlog[state.fecha] = [];
+    const ks = Object.keys(state.hlog).sort(); while (ks.length > 14) delete state.hlog[ks.shift()];
+    return null;
+  }
+  const HL_VACIO = JSON.stringify(rtVal(null));
+  function hlTick() {
+    if (!state || !state.fecha || typeof BYID === "undefined") return;
+    const B = hlBase(); if (!B) { save(); return; }
+    const L = (state.hlog[state.fecha] = state.hlog[state.fecha] || []), ae = document.activeElement, enUso = ae && ae.dataset && ae.dataset.t ? ae.dataset.t.split(":")[1] : null;
+    let n = 0;
+    const ids = new Set([...rtIds(), ...Object.keys(B.b)]);
+    for (const id of ids) {
+      if (!BYID[id]) continue;
+      const k = JSON.stringify(rtLoc(id)), b = B.b[id];
+      if ((b ? b.k : HL_VACIO) === k) continue;
+      if (Date.now() - (state.pt[id] || 0) < 3000 || KP.t === "p:" + id || enUso === String(id) || Date.now() - TOQUE < 1500) continue; // todavía escribiendo
+      const d = hlSnap(id), w = qpQuienDe(id, rtLoc(id));
+      const a = b && b.k !== HL_VACIO ? { p: b.p, e: b.e, s: b.s, n: b.n } : null;
+      const vac = d.k === HL_VACIO;
+      L.push({ t: Math.min(Date.now(), Math.max(state.pt[id] || 0, (b && b.t) || 0) || Date.now()), id, a, d: vac ? null : { p: d.p, e: d.e, s: d.s, n: d.n }, por: w.por, ap: w.ap, dev: w.dev });
+      d.t = Date.now(); B.b[id] = d; n++;
+    }
+    if (L.length > 2500) L.splice(0, L.length - 2500);
+    if (n) { save(); if (HL.open && (HL.f || state.fecha) === state.fecha) hlPintar(); }
+  }
+  setTimeout(() => { try { hlTick(); } catch (e) {} setInterval(() => { try { hlTick(); } catch (e) {} }, 2500); }, 2500);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) try { hlTick(); } catch (e) {} });
+
+  const hlNum = (p) => { const x = parseNum(p); return x == null ? null : r3(x); };
+  function hlFila(x) {
+    const it = BYID[x.id], u = it ? esc(unitOf(it)) : "", nom = it ? it.nombre : "Producto " + x.id, a = x.a || {}, d = x.d || {};
+    let tipo, cls;
+    if (!x.a) { tipo = "➕ Pesó"; cls = "add"; } else if (!x.d) { tipo = "🗑 Borró"; cls = "del"; }
+    else if (a.p !== d.p && d.p && a.p && d.p.startsWith(a.p + "+")) { tipo = "➕ Agregó"; cls = "add"; }
+    else if (a.p !== d.p) { tipo = "⚖️ Cambió"; cls = "cam"; } else if (a.e !== d.e) { tipo = "🫙 Envase"; cls = "cam"; } else if (a.s !== d.s) { tipo = "🍽 Servicio"; cls = "cam"; } else { tipo = "✎ Ajuste"; cls = ""; }
+    const pt = (p) => esc(String(p).replace(/\*/g, "×").replace(/\//g, "÷"));
+    const lin = [];
+    if ((a.p || "") !== (d.p || "")) {
+      const va = hlNum(a.p), vd = hlNum(d.p), df = va != null && vd != null ? r3(vd - va) : null;
+      lin.push(`Balanza: ${a.p ? `<s>${pt(a.p)}</s> → ` : ""}<b>${d.p ? pt(d.p) : "vacío"}</b>${vd != null && String(d.p).includes("+") ? ` = ${fmt(vd)}` : ""}${d.p ? " " + u : ""}${df ? ` <span class="${df > 0 ? "hl-up" : "hl-dn"}">(${df > 0 ? "+" : "−"}${fmt(Math.abs(df))} ${u})</span>` : ""}`);
+    }
+    if ((a.e || "") !== (d.e || "")) lin.push(`Envase: ${a.e ? `<s>${esc(a.e)}</s> → ` : ""}<b>${d.e ? esc(d.e) : "sin envase"}</b>`);
+    if ((a.s ?? null) !== (d.s ?? null)) lin.push(`Servicio: ${a.s != null ? `<s>${a.s > 0 ? "+" : ""}${fmt(a.s)}</s> → ` : ""}<b>${d.s != null ? (d.s > 0 ? "+" : "") + fmt(d.s) + " " + u : "nada"}</b>`);
+    if ((a.n ?? null) !== (d.n ?? null)) lin.push(`Neto: ${a.n != null ? `<s>${fmt(a.n)}</s> → ` : ""}<b>${d.n != null ? fmt(d.n) + " " + u : "—"}</b>`);
+    if (!lin.length) lin.push("Cambio en porciones / repesado");
+    const yo = x.dev === rtDev;
+    return `<li><time>${hhmm(x.t)}</time><div><div><span class="hl-k ${cls}">${tipo}</span><b>${esc(nom)}</b> <span class="hl-q">· ${esc(quien(x))}${yo ? " (este aparato)" : " 📡"}</span></div>
+      <div class="hl-c">${lin.join("<br>")}</div>${it ? `<button type="button" class="lnk" data-hl="ir:${esc(String(x.id))}">Ver producto ›</button>` : ""}</div></li>`;
+  }
+  function hlPintar() {
+    const o = $("hlm"); if (!o || o.hidden) return;
+    try { hlTick(); } catch (e) {}
+    const dias = Object.keys(state.hlog || {}).filter((f) => (state.hlog[f] || []).length || f === state.fecha).sort();
+    const f = HL.f && dias.includes(HL.f) ? HL.f : state.fecha, i = dias.indexOf(f);
+    const q = sn(HL.q || "");
+    let L = (state.hlog && state.hlog[f]) || [];
+    const nTot = L.length, nProd = new Set(L.map((x) => x.id)).size;
+    if (HL.solo === "yo") L = L.filter((x) => x.dev === rtDev); else if (HL.solo === "otros") L = L.filter((x) => x.dev !== rtDev);
+    if (q) L = L.filter((x) => { const it = BYID[x.id]; return it && sn(it.nombre + " " + (codOf(it) || "")).includes(q); });
+    L = L.slice().sort((a, b) => b.t - a.t);
+    const B = state.hlogB && state.hlogB.f === f ? state.hlogB : null;
+    const seg = (k, t) => `<button type="button" class="${HL.solo === k ? "on" : ""}" data-hl="solo:${k}">${t}</button>`;
+    const fo = document.activeElement && document.activeElement.id === "hl-q", pos = fo ? document.activeElement.selectionStart : 0;
+    o.innerHTML = `<div class="hl-in"><div class="hl-top"><h3>📜 Historial de pesos</h3>
+        <button type="button" data-hl="dia:-1"${i > 0 ? "" : " disabled"} aria-label="Día anterior">‹</button><b>${esc(f === state.fecha ? "Hoy · " : "")}${esc(fcorta(f))}</b><button type="button" data-hl="dia:1"${i >= 0 && i < dias.length - 1 ? "" : " disabled"} aria-label="Día siguiente">›</button>
+        <button type="button" data-hl="x" aria-label="Cerrar">✕</button></div>
+      <div class="hl-f"><input class="field" id="hl-q" type="search" placeholder="Buscar producto…" value="${esc(HL.q || "")}" autocomplete="off"><div class="seg">${seg("todo", "Todos")}${seg("yo", "Este aparato")}${seg("otros", "Del equipo")}</div></div>
+      <p class="hl-res">${nTot} cambio${nTot === 1 ? "" : "s"} en ${nProd} producto${nProd === 1 ? "" : "s"}${L.length !== nTot ? ` · se ven ${L.length}` : ""}</p>
+      ${L.length ? `<ul>${L.slice(0, 400).map(hlFila).join("")}</ul>${L.length > 400 ? `<p class="hl-nota">Se ven los 400 más nuevos. Busca un producto para ver los suyos.</p>` : ""}` : `<div class="hl-nada">${nTot ? "Nada con ese filtro." : "Todavía no hay cambios este día. Cuando pongas un peso y termines de escribirlo, aparece aquí."}</div>`}
+      <p class="hl-nota">Se anota cada cambio <b>ya terminado</b> (no cada tecla): pesos, sumas, envases y servicio, también lo que llega del equipo (📡) o por QR. ${B ? `Este día se empezó a anotar a las ${hhmm(B.ini)}.` : ""} Se guarda 14 días.</p></div>`;
+    const inp = $("hl-q"); if (inp) { inp.addEventListener("input", () => { HL.q = inp.value; clearTimeout(inp._t); inp._t = setTimeout(hlPintar, 180); }); if (fo) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} } }
+  }
+  function hlAbrir(q) {
+    let o = $("hlm"); if (!o) { o = document.createElement("div"); o.id = "hlm"; document.body.appendChild(o); }
+    HL.open = true; HL.f = state.fecha; if (q != null) HL.q = q; o.hidden = false; hlPintar();
+  }
+  function hlCerrar() { const o = $("hlm"); if (o) o.hidden = true; HL.open = false; }
+  document.addEventListener("click", (e) => {
+    const o = $("hlm"); if (o && !o.hidden && e.target === o) { hlCerrar(); return; }
+    const b = e.target.closest("[data-hl]"); if (!b) return;
+    const v = b.dataset.hl, i = v.indexOf(":"), k = i < 0 ? v : v.slice(0, i), a = i < 0 ? "" : v.slice(i + 1);
+    if (k === "abrir") { try { closeKp(); } catch (x) {} hlAbrir(); return; }
+    if (k === "x") { hlCerrar(); return; }
+    if (k === "solo") { HL.solo = a; hlPintar(); return; }
+    if (k === "dia") { const dias = Object.keys(state.hlog || {}).filter((f) => (state.hlog[f] || []).length || f === state.fecha).sort(); const j = dias.indexOf(HL.f || state.fecha) + +a; if (dias[j]) { HL.f = dias[j]; hlPintar(); } return; }
+    if (k === "ir") { const it = BYID[a]; hlCerrar(); if (!it) return; showTab("lista"); try { setFil("todos"); } catch (x) {} $("buscar").value = it.nombre; render(); setTimeout(() => { const c = document.querySelector(`[data-card="${a}"]`); if (c) c.scrollIntoView({ block: "center" }); }, 200); return; }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && HL.open) { e.stopPropagation(); hlCerrar(); } }, true);
 
   // ---- generador de QR (modo bytes, corrección M, versiones 1-10): para el código del celular
   const QRG = (() => {
