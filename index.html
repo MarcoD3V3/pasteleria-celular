@@ -2721,7 +2721,7 @@
     state.par = d.par && typeof d.par === "object" ? d.par : {};
     state.rqNo = d.rqNo && typeof d.rqNo === "object" ? d.rqNo : {};
     state.resvX = d.resvX && typeof d.resvX === "object" ? d.resvX : {}; state.resvMan = Array.isArray(d.resvMan) ? d.resvMan : [];
-    state.req = Array.isArray(d.req) ? d.req : []; state.rqd = d.rqd && Array.isArray(d.rqd.items) ? d.rqd : null;
+    state.req = Array.isArray(d.req) ? d.req : []; state.rqd = d.rqd && Array.isArray(d.rqd.items) ? d.rqd : null; state.tzd = d.tzd && Array.isArray(d.tzd.items) ? d.tzd : null; // borrador de tandas: queda guardado aunque cierres la app
     state.rqArch = d.rqArch && typeof d.rqArch === "object" ? d.rqArch : {}; state.rqOcultas = d.rqOcultas && typeof d.rqOcultas === "object" ? d.rqOcultas : {};
     state.pdia = d.pdia && Array.isArray(d.pdia.ids) ? d.pdia : null; state.rota = d.rota && Array.isArray(d.rota.ids) ? d.rota : null;
     state.editOk = d.editOk && typeof d.editOk === "object" ? d.editOk : {}; state.tzOk = d.tzOk && typeof d.tzOk === "object" ? d.tzOk : {}; state.lug = d.lug && typeof d.lug === "object" ? d.lug : {}; state.vida = d.vida && typeof d.vida === "object" ? d.vida : {}; state.aped = d.aped && typeof d.aped === "object" ? d.aped : {}; state.tzRec = d.tzRec && typeof d.tzRec === "object" ? d.tzRec : {}; state.almom = d.almom && typeof d.almom === "object" ? d.almom : {}; if (!state.almom.__v) { delete state.almom["s:H2SMPRO0091"]; state.almom.__v = 1; } // trufa x kg: se prepara días antes y se guarda (la de unidad se corta al momento) state.lugs = Array.isArray(d.lugs) ? d.lugs : ["Cámara", "Congelador", "Estante", "Mesa de trabajo"]; state.tzd = d.tzd && Array.isArray(d.tzd.items) ? d.tzd : null; state.tzHist = Array.isArray(d.tzHist) ? d.tzHist : [];
@@ -10510,7 +10510,7 @@
     const U = (u) => pdUni(u);
     return `${typeof ppBanner === "function" ? ppBanner("td") : ""}<p class="sbt-ay">Pide al almacén las <b>tandas</b> que vas a preparar: por cada una te mandan todos sus insumos. El asistente las llena en FBH («Crear tanda de producción») y <b>tú</b> aprietas «Crear tanda».</p>
       <div class="dgrid pd-g">
-        <section class="dp s2"><div class="dph"><div><h3>🏭 Mi pedido de tandas</h3><small>${D.items.length} tanda${D.items.length === 1 ? "" : "s"}</small></div>
+        <section class="dp s2"><div class="dph"><div><h3>🏭 Mi pedido de tandas</h3><small>${D.items.length} tanda${D.items.length === 1 ? "" : "s"}${D.items.length ? " · 💾 borrador guardado (aunque cierres la app)" : ""}</small></div>
           <label class="tz-fe">Para el <input class="field" type="date" id="td-f" value="${esc(D.f)}" min="${esc(pdSumDias(hoy(), 1))}"> <small>${esc(pdDiaTxt(D.f))}</small></label></div>
           ${L.length ? L.map((r, i) => `<div class="td-it${r.bloq.length ? " no" : r.avisos.length ? " av" : ""}">
               <div class="td-h"><div><b>${esc(r.nom)}</b><small>${esc(r.x.cod)}${r.plan && r.plan.hay != null ? ` · hay ≈ ${esc(pdFmtR(r.plan.hay, r.u))}` : ""}${r.tip ? ` · sueles ${fmt(r3(r.tip))} ${esc(U(r.u))}` : ""}</small></div>
