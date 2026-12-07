@@ -8427,7 +8427,8 @@
     EV.est = e; EV.msg = m || "";
     const c = $("rtchip"); if (c) {
       const T = { vivo: "🟢 En vivo", con: "🟡 Conectando…", sin: "⚪ Sin internet: se manda luego", err: "🔴 En vivo: revisar" };
-      c.hidden = e === "off"; c.className = e === "vivo" ? "vivo" : e === "err" ? "err" : ""; c.textContent = T[e] || "";
+      let np = 0; try { np = e === "off" ? 0 : rtPendN(); } catch (x) {}
+      c.hidden = e === "off"; c.className = e === "vivo" ? "vivo" : e === "err" ? "err" : ""; c.textContent = (T[e] || "") + (np ? ` · ${np} sin mandar` : "");
       c.title = e === "err" ? EV.msg : "Pesajes en vivo con tu equipo";
     }
     const o = $("rtm"); if (o && !o.hidden) rtPintar();
@@ -8464,13 +8465,15 @@
     es.addEventListener("patch", (ev) => rtEv(ev, true));
     es.addEventListener("auth_revoked", () => { if (EV.es !== es) return; rtToken(true).then(rtConectar, () => rtReintentar()); });
     es.addEventListener("cancel", () => { if (EV.es !== es) return; rtCerrar(); rtEstado("err", "Firebase no deja leer: revisa las Reglas de la base de datos"); });
-    es.onopen = () => { EV.retry = 0; };
+    es.onopen = () => { EV.retry = 0; EV.lastEv = Date.now(); };
+    es.addEventListener("keep-alive", () => { if (EV.es === es) EV.lastEv = Date.now(); });
     es.onerror = () => { if (EV.es !== es) return; if (es.readyState === 2) { rtCerrar(); rtEstado("sin"); rtReintentar(); } else rtEstado(navigator.onLine ? "con" : "sin"); };
   }
   // la casilla del peso en pantalla también se pone al día (si no la estás escribiendo)
   function rtInp(id) { const v = state.pesos[id]; document.querySelectorAll(`[data-t="p:${id}"]`).forEach((i) => { if (document.activeElement !== i && "value" in i) i.value = v == null ? "" : String(v); }); }
   function rtPonerRem(id, v) { if (v == null || typeof v !== "object") { delete EV.rem[id]; return; } if (v.e && !Array.isArray(v.e)) v.e = Object.values(v.e); EV.rem[id] = v; rtVisto(v.por, v.dev, v.ap); }
   function rtEv(ev, patch) {
+    EV.lastEv = Date.now();
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
     const sg = String(m.path || "/").split("/").filter(Boolean), toc = new Set();
     if (!sg.length) {
@@ -8528,6 +8531,7 @@
   async function rtPub() {
     if (!EV.es || !EV.ini || state.fecha !== EV.fecha || !EV.cfg) return;
     const ids = new Set([...rtIds(), ...Object.keys(EV.ult)]), env = {}, now = Date.now(); let espera = false;
+    if (EV.cfg && EV.cfg.on && !EV.es) { clearTimeout(EV.tPub); EV.tPub = setTimeout(() => { if (!EV.es) rtConectar(); }, 3000); return; }
     const kpT = (typeof KP === "object" && KP && KP.t) || "", foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.t || "" : "";
     for (const id of ids) {
       if (EV.vuelo.has(id) || !BYID[id]) continue;
@@ -8551,6 +8555,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       for (const k of ks) EV.ult[k] = k === "_dia" ? { f: env[k].f, l: env[k].l } : Object.assign(rtVal(env[k]), { t: env[k].t, por: env[k].por, ap: env[k].ap, dev: env[k].dev });
       rtLS("u-" + EV.fecha, EV.ult);
+      rtEstado(EV.est, EV.msg);
     } catch (e) {
       rtEstado(navigator.onLine ? "con" : "sin");
       clearTimeout(EV.tPub); EV.tPub = setTimeout(rtPub, 15000);
@@ -8684,6 +8689,28 @@
     clearTimeout(EV.tPub); EV.tPub = setTimeout(() => { rtPub(); ajPub(); }, 200);
   }
   window.addEventListener("online", () => { if (EV.cfg && EV.cfg.on) rtConectar(); });
+  // ---- VIGILANTE: en el celular (pantalla apagada, app en segundo plano) y en la laptop (al suspender) la conexión en vivo
+  // se «duerme» sin avisar. Firebase manda una señal cada ~30 s: si deja de llegar, se reconecta sola. Y lo que falte se vuelve a mandar.
+  EV.lastEv = Date.now();
+  function rtPendN() {
+    if (!EV.ini) return 0; let n = 0;
+    for (const id of new Set([...rtIds(), ...Object.keys(EV.ult)])) {
+      if (!BYID[id]) continue; const l = rtLoc(id), b = EV.ult[id];
+      if (b ? rtEq(l, b) : rtVacio(l)) continue; const r = EV.rem[id]; if (r && rtEq(r, l)) continue; n++;
+    }
+    return n;
+  }
+  function rtVigilar() {
+    if (!EV.cfg || !EV.cfg.on || !navigator.onLine) return;
+    const es = EV.es, sin = Date.now() - (EV.lastEv || 0);
+    if (!es || es.readyState === 2 || sin > (EV.ini ? 75000 : 45000) || state.fecha !== EV.fecha) { if (!es || es.readyState !== 0 || sin > 45000) { EV.lastEv = Date.now(); rtConectar(); return; } }
+    try { rtPub(); ajPub(); } catch (e) {}
+    try { rtEstado(EV.est, EV.msg); } catch (e) {}
+  }
+  setInterval(() => { if (!document.hidden) rtVigilar(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(rtVigilar, 400); });
+  window.addEventListener("focus", () => setTimeout(rtVigilar, 400));
+  window.addEventListener("pageshow", () => setTimeout(rtVigilar, 400));
   window.addEventListener("offline", () => { if (EV.cfg && EV.cfg.on) rtEstado("sin"); });
   // ---- código del equipo: «apiKey~servidor~sala» (va en el QR como enlace a la app del celular)
   const RT_APP = "https://marcod3v3.github.io/pasteleria-celular/";
