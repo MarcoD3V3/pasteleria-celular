@@ -2794,7 +2794,8 @@
       saveFail = true; $("estado").textContent = "⚠ Sin guardar";
     }
   }
-  function save() { $("estado").textContent = "Guardando…"; clearTimeout(saveT); saveT = setTimeout(flush, 250); }
+  // mientras escribes se espera un poquito más antes de guardar todo (guardar es lo pesado); al salir de la app se guarda al toque
+  function save() { const e = $("estado"); if (e.textContent !== "Guardando…") e.textContent = "Guardando…"; clearTimeout(saveT); let w = 250; try { if (Date.now() - TOQUE < 1200) w = 900; } catch (x) {} saveT = setTimeout(flush, w); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
   // ---- Avisos pasajeros
@@ -3747,7 +3748,9 @@
     document.querySelectorAll(`[data-bd="${id}"]`).forEach((el) => { el.innerHTML = bdTxt(it); });
     document.querySelectorAll(`[data-dif="${id}"]`).forEach((el) => { el.innerHTML = difHtml(it); });
     // «Anterior … → ahora …» y «pedir» al momento, mientras escribes
-    document.querySelectorAll(`[data-ant="${id}"]`).forEach((el) => { el.innerHTML = antHtml(it) + stkHtml(it); });
+    const antUp = () => document.querySelectorAll(`[data-ant="${id}"]`).forEach((el) => { el.innerHTML = antHtml(it) + stkHtml(it); });
+    let tecleo = false; try { tecleo = Date.now() - TOQUE < 1200; } catch (x) {}
+    if (!tecleo) antUp();
     { const c = gcount(it.grupo); document.querySelectorAll(`#v-lista h3.g[data-g="${CSS.escape(it.grupo)}"]`).forEach((h) => { h.style.setProperty("--p", (c.n ? Math.round(100 * c.d / c.n) : 0) + "%"); h.classList.toggle("gfull", c.d === c.n); const sm = h.querySelector("small"); if (sm) { sm.textContent = c.d + "/" + c.n; sm.classList.toggle("full", c.d === c.n); } }); }
     document.querySelectorAll(`[data-pd2="${id}"]`).forEach((el) => { el.hidden = !bajoMin(it); });
     document.querySelectorAll(`[data-rv="${id}"]`).forEach((el) => { el.outerHTML = rvPill(it); });
@@ -3761,7 +3764,9 @@
     document.querySelectorAll(`.card [data-pe="${id}"]`).forEach((el) => { const e = pesoEstado(it); if (e && (e.cls === "solo" || e.cls === "de")) { el.className = "pill pe " + e.cls; el.textContent = e.txt; } else el.remove(); });
     document.querySelectorAll(`[data-card="${id}"]`).forEach((el) => el.classList.toggle("done", brutoDe(it) != null));
     document.querySelectorAll(`#q-list [data-ql="${id}"]`).forEach((el) => { const d = brutoDe(it) != null; el.classList.toggle("done", d); const b = el.querySelector("b"); if (b) b.textContent = d ? netoTxt(it) : ""; });
-    updateStats();
+    // los contadores (Faltan, Pesados, avisos) se ponen al día un instante después si estás escribiendo: así cada tecla va fluida
+    clearTimeout(refreshItem.t); clearTimeout((refreshItem.a = refreshItem.a || {})[id]);
+    if (tecleo) { refreshItem.t = setTimeout(updateStats, 350); refreshItem.a[id] = setTimeout(antUp, 400); } else updateStats();
   }
 
   // ---- Envases (pestaña)
@@ -5579,7 +5584,9 @@
   function rotaPara(f, forzar) {
     const hy = hoy(); f = f || hy;
     const da = Math.max(0, diasEntre(hy, f)), X = (state.rotaX && state.rotaX[f]) || [];
-    const k = [state.savedAt, FBX.d ? FBX.d.t : 0, state.prod.length, rotaN(), X.join(".")].join("|");
+    // se recalcula solo si cambió algo que la afecta (no en cada guardado: eso hacía lento escribir en el celular)
+    const pesSig = f === state.fecha ? Object.keys(state.pesos).filter((id) => state.pesos[id] !== "" && state.pesos[id] != null).sort().join(",") + "/" + Object.keys(state.serv || {}).length : "";
+    const k = [hy, FBX.d ? FBX.d.t : 0, state.prod.length, rotaN(), X.join("."), ((state.rotaD && state.rotaD[f]) || []).join("."), Object.keys(state.days || {}).length, state.fecha, pesSig, (state.uso || []).length].join("|");
     if (forzar) { // «↻ Otros»: los que no se pesaron aún pasan a la lista de excluidos de ese día
       const cur = rotaPara(f), pes = (() => { try { return netosDe(f); } catch (e) { return {}; } })();
       state.rotaX = state.rotaX || {}; state.rotaX[f] = [...new Set([...X, ...cur.ids.filter((id) => pes[id] == null)])]; save();
