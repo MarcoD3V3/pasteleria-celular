@@ -8482,6 +8482,7 @@
   function rtEv(ev, patch) {
     EV.lastEv = Date.now();
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
+    EV.lastRx = Date.now();
     const sg = String(m.path || "/").split("/").filter(Boolean), toc = new Set();
     if (!sg.length) {
       const D = m.data && typeof m.data === "object" ? m.data : {};
@@ -8562,6 +8563,7 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       for (const k of ks) EV.ult[k] = k === "_dia" ? { f: env[k].f, l: env[k].l } : Object.assign(rtVal(env[k]), { t: env[k].t, por: env[k].por, ap: env[k].ap, dev: env[k].dev });
       rtLS("u-" + EV.fecha, EV.ult);
+      EV.lastPub = Date.now();
       rtEstado(EV.est, EV.msg);
     } catch (e) {
       rtEstado(navigator.onLine ? "con" : "sin");
@@ -8974,6 +8976,7 @@
     const fila = ([id, r]) => { const it = BYID[id]; return `<li class="${r.dev === rtDev ? "yo" : ""}"><small>${r.t ? hhmm(r.t) : ""}</small><span>${esc(it.nombre)} <small>· ${esc(rtVal(r).p)} ${esc(unitOf(it))}</small></span><b>${esc(quien(r))}</b></li>`; };
     In.innerHTML = H + `<p style="margin:4px 0">${est}</p>
       <p style="margin:8px 0">👤 Eres <b>${esc(YO.nom || "—")}</b> · ${esc(YO.ap || "")} <button type="button" class="mini" data-yo="abrir">Cambiar</button></p>
+      <p style="margin:4px 0;font-size:.88rem">🔑 Equipo <b style="font-family:var(--mono);letter-spacing:1px">${esc(String(C.s || "").slice(-4).toUpperCase())}</b> <small>(tiene que ser igual en todos los aparatos)</small><br>⬆ Último envío: <b>${EV.lastPub ? hhmm(EV.lastPub) : "—"}</b> · ⬇ Último recibido: <b>${EV.lastRx ? hhmm(EV.lastRx) : "—"}</b>${(() => { let n = 0; try { n = rtPendN(); } catch (x) {} return n ? ` · <b class="cel-w">${n} sin mandar</b>` : ""; })()}</p>
       <div class="rt-b">${C.on ? `<button type="button" data-rt="off">⏸ Apagar en este aparato</button>` : `<button type="button" data-rt="on">▶ Encender</button>`}</div>
       ${C.on && EV.ini ? `<div class="rt-sec"><b>Hoy (${esc(fcorta ? fcorta(EV.fecha) : EV.fecha)}): ${L.length} pesaje${L.length === 1 ? "" : "s"} del equipo</b>${L.length ? `<ul class="rt-l">${L.slice(0, 120).map(fila).join("")}</ul>` : `<p>Todavía nadie pesó hoy.</p>`}</div>` : ""}
       <div class="rt-sec"><b>Invitar a tu compañera</b><div class="rt-qr"><div>${QRG.svg(rtEnlace())}</div><div style="flex:1;min-width:200px"><p style="margin:0 0 6px">Que lo escanee con la <b>cámara</b> de su celular (se abre la app y queda unida). O mándale este código:</p><code>${esc(rtCodigo())}</code>
