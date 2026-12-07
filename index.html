@@ -504,6 +504,17 @@
       border-radius: 999px; padding: 1px 2px 1px 8px; font-variant-numeric: tabular-nums; font-weight: 600; }
     .pz button { min-height: 0; width: 20px; height: 20px; padding: 0; border: 0; background: none; color: var(--muted); border-radius: 50%; font-size: .7rem; line-height: 1; }
     .pz button:hover { background: var(--bad-soft); color: var(--bad); }
+    .pz button.pzv { width: auto; height: auto; min-height: 22px; padding: 1px 6px; border-radius: 6px; font: inherit; font-weight: 700; color: var(--ink); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+    .pz button.pzv:hover, .pz button.pzv.on { background: var(--accent-soft); color: var(--accent); }
+    #pzm { position: fixed; z-index: 90; width: min(330px, calc(100vw - 16px)); background: var(--paper); border: 1px solid var(--accent); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.4); padding: 12px; }
+    #pzm[hidden] { display: none; }
+    #pzm .pzm-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } #pzm .pzm-h b { flex: 1; }
+    #pzm .pzm-h button { min-height: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%; }
+    #pzm input { width: 100%; font-size: 1.35rem; font-weight: 700; text-align: center; height: 48px; }
+    #pzm .pzm-b { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    #pzm .pzm-b .primary { grid-column: 1 / -1; }
+    #pzm .pzm-r { margin: 6px 0 0; font-size: .85rem; color: var(--muted); min-height: 1.2em; }
+    #pzm .pzm-r b { color: var(--ink); }
     .ps .pt { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     button.addp { min-height: 0; font-size: .76rem; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--accent-line); color: var(--accent);
       background: transparent; font-weight: 600; }
@@ -3345,11 +3356,76 @@
     const metaDe = (i) => { const j = jDe(i); return j >= 0 ? M[j] : null; };
     const id = it.id, qo = ST.qt.has(+id), sl = svSlots(id), SM = state.smeta[id] || [];
     const vis = (qo ? sl.slice(0, -1) : sl), nSv = vis.filter((x) => x !== "" && x !== "-").length;
-    const chip = (p, i, del) => { const m = metaDe(i); return `<span class="pz ${m && (m.t || m.k) ? (esServ(m) ? "de" : "an") : ""}">${esc(String(p).replace(/\*/g, "×").replace(/\//g, "÷"))}${tieneCuenta(p) && Number.isFinite(evalPart(p)) ? ` = ${fmt(evalPart(p))}` : ""}${horaTag(m, "", { id, j: jDe(i) })}${del ? `<button type="button" data-act="delp" data-id="${id}" data-i="${i}" aria-label="Quitar esta pesada">✕</button>` : ""}</span>`; };
+    const chip = (p, i, del) => { const m = metaDe(i); return `<span class="pz ${m && (m.t || m.k) ? (esServ(m) ? "de" : "an") : ""}"><button type="button" class="pzv" data-pze="${id}:${i}" title="Repesar, restar o quitar solo esta pesada">${esc(String(p).replace(/\*/g, "×").replace(/\//g, "÷"))}</button>${tieneCuenta(p) && Number.isFinite(evalPart(p)) ? ` = ${fmt(evalPart(p))}` : ""}${horaTag(m, "", { id, j: jDe(i) })}${del ? `<button type="button" data-act="delp" data-id="${id}" data-i="${i}" aria-label="Quitar esta pesada">✕</button>` : ""}</span>`; };
     const pch = ps.length > 1 ? ps.map((p, i) => chip(p, i, true)).join("") : ps.length === 1 && (nSv || tieneCuenta(ps[0])) ? chip(ps[0], 0, false) : ps.length === 1 && metaDe(0) ? `<span class="pz1">${horaTag(metaDe(0), "", { id, j: jDe(0) })}</span>` : "";
     const sch = vis.map((x, i) => (x === "" || x === "-" ? "" : `<span class="pz ${x.startsWith("-") ? "rm" : "ad"}">${x.startsWith("-") ? "−" : "+"}${esc(x.replace(/^-/, ""))}${horaTag(SM[i])}<button type="button" data-act="delsv" data-id="${id}" data-i="${i}" aria-label="Borrar">✕</button></span>`)).join("");
     return pch + sch + (ps.length + nSv > 1 ? `<span class="pt">= ${fmt(r3((parseNum(v) || 0) + (servDe(it) || 0)))}</span>` : "");
   }
+  // ---- cada pesada por separado: repesar (reemplazar), restar lo que se gastó, sumar o quitar — sin volver a pesar todo
+  const PZE = { id: null, i: -1 };
+  function pzeJ(raw, i) { let k = -1; for (let q = 0; q < raw.length; q++) { if (raw[q] !== "" && raw[q] !== ".") k++; if (k === i) return q; } return -1; }
+  function pzeCerrar() { const o = $("pzm"); if (o) o.hidden = true; document.querySelectorAll(".pzv.on").forEach((b) => b.classList.remove("on")); PZE.id = null; }
+  function pzeAbrir(b) {
+    const [id, si] = b.dataset.pze.split(":"), i = +si, it = BYID[id]; if (!it) return;
+    const raw = rawParts(state.pesos[id]), j = pzeJ(raw, i); if (j < 0) return;
+    const v = evalPart(raw[j]), u = esc(unitOf(it)), n = raw.filter((x) => x !== "" && x !== ".").length;
+    PZE.id = id; PZE.i = i;
+    let o = $("pzm"); if (!o) { o = document.createElement("div"); o.id = "pzm"; document.body.appendChild(o); }
+    o.innerHTML = `<div class="pzm-h"><b>Pesada ${i + 1} de ${n}: ${fmt(v)} ${u}</b><button type="button" data-pzm="x" aria-label="Cerrar">✕</button></div>
+      <input class="field" id="pzm-v" inputmode="decimal" autocomplete="off" placeholder="nuevo peso o cuánto">
+      <p class="pzm-r" id="pzm-r">Pon lo que marca la balanza <b>solo para este recipiente</b>.</p>
+      <div class="pzm-b"><button type="button" class="primary" data-pzm="rep">⚖️ Repesar: queda este peso</button>
+        <button type="button" data-pzm="menos">➖ Restar (se gastó)</button><button type="button" data-pzm="mas">➕ Sumar</button>
+        <button type="button" class="danger" data-pzm="del" style="grid-column:1/-1">✕ Quitar esta pesada</button></div>`;
+    o.hidden = false;
+    document.querySelectorAll(".pzv.on").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+    PZE.b = b; pzePos();
+    const inp = $("pzm-v");
+    const prev = () => { const x = pzeNum(inp.value), el = $("pzm-r"); if (!el) return;
+      el.innerHTML = x == null ? "Pon lo que marca la balanza <b>solo para este recipiente</b>." : `Repesar → <b>${fmt(x)} ${u}</b> · Restar → <b>${fmt(r3(v - x))} ${u}</b> · Sumar → <b>${fmt(r3(v + x))} ${u}</b>`; };
+    inp.addEventListener("input", prev);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); pzeHacer(e.shiftKey ? "menos" : "rep"); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); pzeCerrar(); } });
+    setTimeout(() => inp.focus(), 30);
+  }
+  function pzePos() {
+    const o = $("pzm"), b = PZE.b; if (!o || o.hidden || !b) return;
+    if (!b.isConnected) { const nb = document.querySelector(`[data-pze="${PZE.id}:${PZE.i}"]`); if (nb && nb.getClientRects().length) { PZE.b = nb; nb.classList.add("on"); } }
+    const r = PZE.b.getBoundingClientRect(), W = o.offsetWidth, Hh = o.offsetHeight;
+    let top = r.bottom + 6; if (top + Hh > innerHeight - 8) top = Math.max(8, r.top - Hh - 6);
+    o.style.top = Math.round(top) + "px"; o.style.left = Math.round(Math.min(Math.max(8, r.left - 10), innerWidth - W - 8)) + "px";
+  }
+  function pzeNum(t) { t = String(t || "").trim().replace(/,/g, "."); if (!t) return null; const x = evalPart(t); return Number.isFinite(x) && x >= 0 ? r3(x) : null; }
+  function pzeHacer(modo) {
+    const id = PZE.id, i = PZE.i, it = BYID[id]; if (!it) { pzeCerrar(); return; }
+    const t = "p:" + id, raw = rawParts(tget(t)), M = (state.pmeta[id] || []).slice(), j = pzeJ(raw, i); if (j < 0) { pzeCerrar(); return; }
+    const v = evalPart(raw[j]), u = unitOf(it);
+    let nuevo = null;
+    if (modo !== "del") {
+      const x = pzeNum(($("pzm-v") || {}).value); if (x == null) { toast("Escribe el peso primero", "w"); const f = $("pzm-v"); if (f) f.focus(); return; }
+      nuevo = modo === "rep" ? x : modo === "menos" ? r3(v - x) : r3(v + x);
+      if (nuevo < 0) { toast(`No puedes restar más de lo que hay (${fmt(v)} ${u})`, "w"); return; }
+      if (nuevo === 0 && !confirm("Esa pesada queda en 0. ¿Quitarla?")) return;
+    }
+    if (nuevo === null || nuevo === 0) { raw.splice(j, 1); M.splice(j, 1); }
+    else { raw[j] = String(nuevo); M[j] = { t: Date.now(), src: ST.tab === "servicio" || !antes(Date.now()) ? "servicio" : "repesar" }; }
+    const nv = raw.filter((x) => x !== "" && x !== ".").join("+");
+    state.pmeta[id] = M.filter((m, q) => raw[q] !== "" && raw[q] !== ".");
+    state.pt[id] = Date.now();
+    META.lock = true; try { tset(t, nv); } finally { META.lock = false; }
+    if (KP.t === t) kpShow();
+    pzeCerrar();
+    toast(nuevo === null || nuevo === 0 ? `Quitada la pesada de ${fmt(v)} ${u}` : `${it.nombre}: ${fmt(v)} → ${fmt(nuevo)} ${u}`, "o");
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pze]");
+    if (b) { e.preventDefault(); e.stopPropagation(); if (PZE.id && b.classList.contains("on")) pzeCerrar(); else pzeAbrir(b); return; }
+    const m = e.target.closest("[data-pzm]");
+    if (m) { e.stopPropagation(); if (m.dataset.pzm === "x") pzeCerrar(); else pzeHacer(m.dataset.pzm); return; }
+    if (PZE.id && !e.target.closest("#pzm")) pzeCerrar();
+  }, true);
+  window.addEventListener("scroll", () => { if (PZE.id) pzePos(); }, { passive: true });
+  window.addEventListener("resize", () => { if (PZE.id) pzePos(); });
+
   // la cuenta de servicio, paso a paso (como un ticket)
   function svCuenta(it) {
     const id = it.id, u = unitOf(it), a = parseNum(state.pesos[id]), m = svM(id);
